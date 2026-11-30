@@ -1,0 +1,138 @@
+<app-component-docs-viewer [componentData]="componentData">
+  <app-code-example
+    label="Right drawer with header and footer"
+    [htmlCode]="examples.rightDrawer.html">
+    <cps-button
+      label="Open drawer"
+      data-testid="open-right-drawer"
+      (clicked)="rightVisible.set(true)"></cps-button>
+    <cps-drawer
+      [(visible)]="rightVisible"
+      headerTitle="Drawer title"
+      size="25rem">
+      <ng-template cpsDrawerContent>
+        <div class="drawer-form">
+          <cps-input label="Full name" placeholder="Jane Doe"></cps-input>
+          <cps-input label="Email" placeholder="jane@example.com"></cps-input>
+          <cps-select
+            label="Role"
+            [options]="roles"
+            placeholder="Select a role"></cps-select>
+          <cps-textarea
+            label="Notes"
+            placeholder="Anything else we should know?"
+            [rows]="4"></cps-textarea>
+        </div>
+      </ng-template>
+      <div cpsDrawerFooter class="footer-buttons">
+        <cps-button
+          label="Cancel"
+          type="borderless"
+          (clicked)="rightVisible.set(false)"></cps-button>
+        <cps-button
+          label="Save"
+          (clicked)="rightVisible.set(false)"></cps-button>
+      </div>
+    </cps-drawer>
+  </app-code-example>
+  <app-code-example
+    label="Positions"
+    [htmlCode]="examples.positions.html"
+    [tsCode]="examples.positions.ts">
+    <div class="drawer-actions">
+      <cps-button
+        label="Left"
+        data-testid="open-left-drawer"
+        (clicked)="leftVisible.set(true)"></cps-button>
+      <cps-button
+        label="Top"
+        data-testid="open-top-drawer"
+        (clicked)="topVisible.set(true)"></cps-button>
+      <cps-button
+        label="Bottom"
+        data-testid="open-bottom-drawer"
+        (clicked)="bottomVisible.set(true)"></cps-button>
+    </div>
+    <cps-drawer
+      [(visible)]="leftVisible"
+      position="left"
+      headerTitle="Left drawer">
+      <div class="drawer-form">
+        <cps-switch label="Show archived items"></cps-switch>
+        <cps-switch label="Only my items"></cps-switch>
+        <cps-switch label="Include drafts"></cps-switch>
+      </div>
+    </cps-drawer>
+    <cps-drawer
+      [(visible)]="topVisible"
+      position="top"
+      size="15rem"
+      headerTitle="Top drawer">
+      <p>Top drawer content.</p>
+    </cps-drawer>
+    <cps-drawer
+      [(visible)]="bottomVisible"
+      position="bottom"
+      size="15rem"
+      headerTitle="Bottom drawer">
+      <p>Bottom drawer content.</p>
+    </cps-drawer>
+  </app-code-example>
+  <app-code-example
+    label="Resizable drawer"
+    [htmlCode]="examples.resizable.html">
+    <cps-button
+      label="Open resizable drawer"
+      data-testid="open-resizable-drawer"
+      (clicked)="resizableVisible.set(true)"></cps-button>
+    <cps-drawer
+      [(visible)]="resizableVisible"
+      [resizable]="true"
+      minSize="15rem"
+      maxSize="60%"
+      headerTitle="Resizable drawer">
+      <p>Drag the edge or focus it and use the arrow keys, Home and End.</p>
+    </cps-drawer>
+  </app-code-example>
+  <app-code-example
+    label="Non-modal drawer"
+    [htmlCode]="examples.nonModal.html">
+    <cps-button
+      label="Open non-modal drawer"
+      data-testid="open-non-modal-drawer"
+      (clicked)="nonModalVisible.set(true)"></cps-button>
+    <cps-drawer
+      [(visible)]="nonModalVisible"
+      [modal]="false"
+      headerTitle="Non-modal drawer">
+      <div class="drawer-form">
+        <p>The page behind stays interactive while you write.</p>
+        <cps-textarea
+          label="Quick note"
+          placeholder="Write a note"
+          [rows]="6"></cps-textarea>
+      </div>
+    </cps-drawer>
+  </app-code-example>
+  <app-code-example
+    label="Not dismissible, without close button"
+    [htmlCode]="examples.persistent.html">
+    <cps-button
+      label="Open persistent drawer"
+      data-testid="open-persistent-drawer"
+      (clicked)="persistentVisible.set(true)"></cps-button>
+    <cps-drawer
+      [(visible)]="persistentVisible"
+      [dismissible]="false"
+      [closeOnEscape]="false"
+      [showCloseBtn]="false"
+      headerTitle="Persistent drawer">
+      <p>This drawer can only be closed from within.</p>
+      <div cpsDrawerFooter class="footer-buttons">
+        <cps-button
+          label="Done"
+          (clicked)="persistentVisible.set(false)"></cps-button>
+      </div>
+    </cps-drawer>
+  </app-code-example>
+</app-component-docs-viewer>
