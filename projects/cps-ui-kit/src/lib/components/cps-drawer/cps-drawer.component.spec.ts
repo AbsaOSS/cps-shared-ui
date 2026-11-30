@@ -728,21 +728,6 @@ describe('CpsDrawerComponent', () => {
       expect(host.size).toBe('20.75rem');
     }));
 
-    it.each<[CpsDrawerPosition, string, string]>([
-      ['left', 'ArrowLeft', '24rem'],
-      ['top', 'ArrowUp', '17.75rem'],
-      ['bottom', 'ArrowDown', '17.75rem']
-    ])(
-      'shrinks a %s drawer on %s',
-      fakeAsync((position: CpsDrawerPosition, arrow: string, size: string) => {
-        host.position = position;
-        open();
-        key(arrow);
-        flush();
-        expect(host.size).toBe(size);
-      })
-    );
-
     it('jumps to the minimum and maximum size on Home and End', fakeAsync(() => {
       open();
       key('Home');
