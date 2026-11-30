@@ -21,6 +21,7 @@ This library's components and the composition app are tested for WCAG 2.2 AA com
 - Datepicker
 - Dialog
 - Divider
+- Drawer
 - Expansion panel
 - File upload
 - Icon

@@ -9,6 +9,7 @@ export * from './lib/components/cps-checkbox/cps-checkbox.component';
 export * from './lib/components/cps-chip/cps-chip.component';
 export * from './lib/components/cps-datepicker/cps-datepicker.component';
 export * from './lib/components/cps-divider/cps-divider.component';
+export * from './lib/components/cps-drawer/cps-drawer.component';
 export * from './lib/components/cps-expansion-panel/cps-expansion-panel.component';
 export * from './lib/components/cps-file-upload/cps-file-upload.component';
 export * from './lib/components/cps-icon/cps-icon.component';
@@ -49,6 +50,7 @@ export * from './lib/components/cps-tree-table/directives/cps-tree-table-header-
 export * from './lib/components/cps-tree-table/directives/cps-tree-table-row-selectable/cps-tree-table-row-selectable.directive';
 export * from './lib/components/cps-tree-table/directives/cps-tree-table-row-toggler/cps-tree-table-row-toggler.directive';
 export * from './lib/components/cps-tree-table/pipes/cps-tree-table-detect-filter-type/cps-tree-table-detect-filter-type.pipe';
+export type { TreeNode } from './lib/primeng-temp/api/treenode';
 
 export * from './lib/directives/cps-tooltip/cps-tooltip.directive';
 

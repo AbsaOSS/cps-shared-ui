@@ -1,0 +1,221 @@
+{
+    "components": {
+        "CpsDrawerComponent": {
+            "description": "CpsDrawerComponent is a panel that slides in from an edge of the screen and overlays the page.\nContent projected into the component is placed in the drawer body. Elements marked with the\n `cpsDrawerHeader`  attribute are placed in the header next to the title and elements marked\nwith the  `cpsDrawerFooter`  attribute are placed in the footer. To create the body only while\nthe drawer is open, wrap it in  `<ng-template cpsDrawerContent>` .",
+            "props": {
+                "description": "Defines the input properties of the component.",
+                "values": [
+                    {
+                        "name": "visible",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "ModelSignal<boolean>",
+                        "default": "false",
+                        "description": "Determines whether the drawer is visible. Supports two-way binding."
+                    },
+                    {
+                        "name": "position",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "CpsDrawerPosition",
+                        "default": "right",
+                        "description": "Edge of the screen the drawer is attached to."
+                    },
+                    {
+                        "name": "headerTitle",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "string",
+                        "default": "''",
+                        "description": "Title displayed in the header of the drawer."
+                    },
+                    {
+                        "name": "headingLevel",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "CpsDrawerHeadingLevel",
+                        "default": "2",
+                        "description": "Heading level of the title, exposed to assistive technologies."
+                    },
+                    {
+                        "name": "ariaLabel",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "string",
+                        "default": "''",
+                        "description": "Accessible name of the drawer, used when there is no headerTitle."
+                    },
+                    {
+                        "name": "showCloseBtn",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "boolean",
+                        "default": "true",
+                        "description": "Determines whether the close button is shown in the header."
+                    },
+                    {
+                        "name": "modal",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "boolean",
+                        "default": "true",
+                        "description": "Determines whether a mask is displayed behind the drawer. A modal drawer blocks interaction\nwith the page, traps keyboard focus and prevents the page from scrolling."
+                    },
+                    {
+                        "name": "dismissible",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "boolean",
+                        "default": "true",
+                        "description": "Determines whether clicking the mask closes a modal drawer."
+                    },
+                    {
+                        "name": "baseZIndex",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "number",
+                        "default": "0",
+                        "description": "Value added to the default modal z-index to stack the drawer above other layers."
+                    },
+                    {
+                        "name": "appendTo",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "CpsDrawerAppendTo",
+                        "default": "self",
+                        "description": "Element the drawer is attached to while open. Use 'body' when an ancestor has a transform,\nfilter or z-index that would otherwise clip or cover the drawer."
+                    },
+                    {
+                        "name": "drawerClass",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "string",
+                        "default": "''",
+                        "description": "Class added to the drawer panel."
+                    },
+                    {
+                        "name": "drawerStyle",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "Record<string, string | number> | null",
+                        "default": "null",
+                        "description": "Inline style of the drawer panel. Size is controlled by the size inputs."
+                    },
+                    {
+                        "name": "maskStyle",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "Record<string, string | number> | null",
+                        "default": "null",
+                        "description": "Inline style of the mask."
+                    },
+                    {
+                        "name": "closeOnEscape",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "boolean",
+                        "default": "true",
+                        "description": "Determines whether pressing the Escape key closes the drawer."
+                    },
+                    {
+                        "name": "resizable",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "boolean",
+                        "default": "false",
+                        "description": "Determines whether the drawer can be resized by the user. The resize handle is placed on the\nedge of the drawer that faces the page."
+                    },
+                    {
+                        "name": "size",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "ModelSignal<string | number>",
+                        "default": "25rem",
+                        "description": "Width of the drawer when attached to the left or right edge, height of the drawer when\nattached to the top or bottom edge. A number denotes pixels. Supports two-way binding, the\nvalue is updated in rem after the drawer has been resized."
+                    },
+                    {
+                        "name": "minSize",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "string | number",
+                        "default": "12rem",
+                        "description": "Minimum size of the resizable drawer, accepts px, rem and % values or a number denoting pixels."
+                    },
+                    {
+                        "name": "maxSize",
+                        "optional": false,
+                        "readonly": false,
+                        "type": "string | number",
+                        "default": "100%",
+                        "description": "Maximum size of the resizable drawer, accepts px, rem and % values or a number denoting pixels."
+                    }
+                ]
+            },
+            "emits": {
+                "description": "Defines emit that determine the behavior of the component based on a given condition or report the actions that the component takes.",
+                "values": [
+                    {
+                        "name": "shown",
+                        "parameters": [
+                            {
+                                "name": "value",
+                                "type": "void"
+                            }
+                        ],
+                        "description": "Callback to invoke after the drawer has been shown."
+                    },
+                    {
+                        "name": "hidden",
+                        "parameters": [
+                            {
+                                "name": "value",
+                                "type": "void"
+                            }
+                        ],
+                        "description": "Callback to invoke after the drawer has been hidden."
+                    },
+                    {
+                        "name": "resized",
+                        "parameters": [
+                            {
+                                "name": "value",
+                                "type": "string"
+                            }
+                        ],
+                        "description": "Callback to invoke after the user has resized the drawer."
+                    }
+                ]
+            },
+            "methods": {
+                "description": "Defines methods that can be accessed by the component's reference.",
+                "values": [
+                    {
+                        "name": "close",
+                        "parameters": [],
+                        "description": "Closes the drawer."
+                    }
+                ]
+            }
+        }
+    },
+    "types": {
+        "description": "Defines the custom types used by the component or service.",
+        "values": [
+            {
+                "name": "CpsDrawerPosition",
+                "value": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+                "description": "CpsDrawerPosition is used to define the edge of the screen the drawer is attached to."
+            },
+            {
+                "name": "CpsDrawerHeadingLevel",
+                "value": "1 | 2 | 3 | 4 | 5 | 6",
+                "description": "CpsDrawerHeadingLevel is used to define the heading level of the drawer title."
+            },
+            {
+                "name": "CpsDrawerAppendTo",
+                "value": "\"self\" | \"body\" | HTMLElement",
+                "description": "CpsDrawerAppendTo is used to define where the drawer is attached in the DOM."
+            }
+        ]
+    }
+}

@@ -12,6 +12,7 @@
 - Datepicker
 - Dialog
 - Divider
+- Drawer
 - Expansion panel
 - File upload
 - Icon
