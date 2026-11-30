@@ -16,7 +16,36 @@ export const drawerExamples: Record<string, { html: string; ts?: string }> = {
     <cps-button label="Cancel" type="borderless" (clicked)="visible = false"></cps-button>
     <cps-button label="Save" (clicked)="visible = false"></cps-button>
   </div>
-</cps-drawer>`
+</cps-drawer>`,
+    ts: `
+import {
+  CpsButtonComponent,
+  CpsDrawerComponent,
+  CpsDrawerContentDirective,
+  CpsInputComponent,
+  CpsSelectComponent,
+  CpsTextareaComponent
+} from 'cps-ui-kit';
+
+@Component({
+  imports: [
+    CpsButtonComponent,
+    CpsDrawerComponent,
+    CpsDrawerContentDirective,
+    CpsInputComponent,
+    CpsSelectComponent,
+    CpsTextareaComponent
+  ]
+})
+export class RightDrawerExampleComponent {
+  visible = false;
+
+  roles = [
+    { label: 'Administrator', value: 'admin' },
+    { label: 'Editor', value: 'editor' },
+    { label: 'Viewer', value: 'viewer' }
+  ];
+}`
   },
 
   positions: {

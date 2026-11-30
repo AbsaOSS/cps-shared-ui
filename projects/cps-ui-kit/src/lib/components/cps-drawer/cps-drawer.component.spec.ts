@@ -728,6 +728,21 @@ describe('CpsDrawerComponent', () => {
       expect(host.size).toBe('20.75rem');
     }));
 
+    it.each<[CpsDrawerPosition, string, string]>([
+      ['left', 'ArrowLeft', '24rem'],
+      ['top', 'ArrowUp', '17.75rem'],
+      ['bottom', 'ArrowDown', '17.75rem']
+    ])(
+      'shrinks a %s drawer on %s',
+      fakeAsync((position: CpsDrawerPosition, arrow: string, size: string) => {
+        host.position = position;
+        open();
+        key(arrow);
+        flush();
+        expect(host.size).toBe(size);
+      })
+    );
+
     it('jumps to the minimum and maximum size on Home and End', fakeAsync(() => {
       open();
       key('Home');
@@ -850,4 +865,76 @@ describe('CpsDrawerComponent', () => {
       expect(host.size).toBe('28.13rem');
     }));
   });
+});
+
+describe('CpsDrawerComponent without optional services', () => {
+  let fixture: ComponentFixture<TestHostComponent>;
+  let host: TestHostComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TestHostComponent],
+      providers: [
+        { provide: CPS_FOCUS_SERVICE, useValue: null },
+        { provide: CPS_ROOT_FONT_SIZE_SERVICE, useValue: null }
+      ]
+    }).compileComponents();
+
+    jest
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ width: 400, height: 300 } as DOMRect);
+    jest.spyOn(DomHandler, 'isVisible').mockReturnValue(true);
+
+    fixture = TestBed.createComponent(TestHostComponent);
+    host = fixture.componentInstance;
+  });
+
+  afterEach(() => {
+    host.visible = false;
+    fixture.destroy();
+    jest.restoreAllMocks();
+  });
+
+  it('opens, then restores focus directly on close', fakeAsync(() => {
+    document.body.appendChild(fixture.nativeElement);
+    const trigger = fixture.nativeElement.querySelector(
+      '[data-testid="trigger"]'
+    ) as HTMLElement;
+    trigger.focus();
+
+    host.visible = true;
+    fixture.detectChanges();
+    fixture.detectChanges();
+    tick(10);
+    expect(host.shownCount).toBe(1);
+
+    host.visible = false;
+    fixture.detectChanges();
+    fixture.detectChanges();
+    tick(10);
+    expect(document.activeElement).toBe(trigger);
+    document.body.removeChild(fixture.nativeElement);
+  }));
+
+  it('falls back to a 16px root font size when resizing', fakeAsync(() => {
+    host.resizable = true;
+    host.visible = true;
+    fixture.detectChanges();
+    fixture.detectChanges();
+    tick(10);
+
+    fixture.nativeElement
+      .querySelector('[data-testid="cps-drawer-resize-handle"]')
+      .dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'ArrowLeft',
+          bubbles: true,
+          cancelable: true
+        })
+      );
+    fixture.detectChanges();
+    fixture.detectChanges();
+    tick(10);
+    expect(host.size).toBe('26rem');
+  }));
 });
