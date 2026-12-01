@@ -59,7 +59,7 @@
                         "readonly": false,
                         "type": "boolean",
                         "default": "true",
-                        "description": "Determines whether a mask is displayed behind the drawer. A modal drawer blocks interaction\nwith the page, traps keyboard focus and prevents the page from scrolling."
+                        "description": "Determines whether a mask is displayed behind the drawer. A modal drawer blocks interaction\nwith the page, traps keyboard focus and prevents the page from scrolling. Regardless of this\nsetting, focus moves into the drawer when it opens and returns to the previously focused\nelement when it closes."
                     },
                     {
                         "name": "dismissible",
