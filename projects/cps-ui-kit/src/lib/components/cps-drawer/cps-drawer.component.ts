@@ -125,7 +125,9 @@ export class CpsDrawerComponent {
 
   /**
    * Determines whether a mask is displayed behind the drawer. A modal drawer blocks interaction
-   * with the page, traps keyboard focus and prevents the page from scrolling.
+   * with the page, traps keyboard focus and prevents the page from scrolling. Regardless of this
+   * setting, focus moves into the drawer when it opens and returns to the previously focused
+   * element when it closes.
    * @group Props
    * @default true
    */
@@ -450,7 +452,8 @@ export class CpsDrawerComponent {
     return () => {
       clearTimeout(focusTimeout);
       this._document.removeEventListener('keydown', onKeydown);
-      ZIndexUtils.clear(maskEl);
+      // Keep the inline z-index: the mask stays in the DOM until animate.leave ends
+      ZIndexUtils.revertZIndex(ZIndexUtils.get(maskEl));
 
       if (previouslyFocused?.isConnected) {
         if (this._cpsFocusService) {
