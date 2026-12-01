@@ -753,6 +753,22 @@ describe('CpsDrawerComponent', () => {
       expect(host.size).toBe('20.75rem');
     }));
 
+    it.each([
+      ['left', 'ArrowLeft'],
+      ['top', 'ArrowUp'],
+      ['bottom', 'ArrowDown']
+    ] as const)(
+      'shrinks a %s drawer on %s',
+      fakeAsync((position: CpsDrawerPosition, arrow: string) => {
+        host.position = position;
+        open();
+        const before = parseFloat(handle().getAttribute('aria-valuenow')!);
+        key(arrow);
+        flush();
+        expect(parseFloat(host.size as string) * 16).toBeLessThan(before);
+      })
+    );
+
     it('jumps to the minimum and maximum size on Home and End', fakeAsync(() => {
       open();
       key('Home');
