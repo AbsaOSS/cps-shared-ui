@@ -292,6 +292,14 @@ export class CpsDrawerComponent {
     // Angular only removes the host on destroy, so a mask moved elsewhere must be removed by hand
     inject(DestroyRef).onDestroy(() => this._movedMask?.remove());
 
+    // Declared before the open effect so the trap is released before focus is restored
+    effect((onCleanup) => {
+      const containerEl = this.container()?.nativeElement;
+      if (!containerEl || !this.modal()) return;
+
+      onCleanup(untracked(() => this._lockModal(containerEl)));
+    });
+
     effect((onCleanup) => {
       const containerEl = this.container()?.nativeElement;
       if (!containerEl) return;
@@ -381,8 +389,23 @@ export class CpsDrawerComponent {
     this._commitSize(this._clamp(px));
   }
 
+  private _lockModal(containerEl: HTMLElement): () => void {
+    scrollLockCount++;
+    this._document.body.classList.add('cps-drawer-scroll-locked');
+    const teardownFocusTrap = this._cpsFocusService?.trapFocus(
+      containerEl,
+      (el) => DomHandler.getFocusableElements(el)
+    );
+
+    return () => {
+      teardownFocusTrap?.();
+      if (--scrollLockCount === 0) {
+        this._document.body.classList.remove('cps-drawer-scroll-locked');
+      }
+    };
+  }
+
   private _onOpen(containerEl: HTMLElement): () => void {
-    const modal = this.modal();
     const previouslyFocused = this._document.activeElement as HTMLElement;
     const openedByKeyboard = this._cpsFocusService?.isKeyboard() ?? false;
 
@@ -408,16 +431,6 @@ export class CpsDrawerComponent {
       );
     }
 
-    let teardownFocusTrap: (() => void) | null = null;
-    if (modal) {
-      scrollLockCount++;
-      this._document.body.classList.add('cps-drawer-scroll-locked');
-      teardownFocusTrap =
-        this._cpsFocusService?.trapFocus(containerEl, (el) =>
-          DomHandler.getFocusableElements(el)
-        ) ?? null;
-    }
-
     const onKeydown = (event: KeyboardEvent) => {
       if (
         !this.closeOnEscape() ||
@@ -437,10 +450,6 @@ export class CpsDrawerComponent {
     return () => {
       clearTimeout(focusTimeout);
       this._document.removeEventListener('keydown', onKeydown);
-      teardownFocusTrap?.();
-      if (modal && --scrollLockCount === 0) {
-        this._document.body.classList.remove('cps-drawer-scroll-locked');
-      }
       ZIndexUtils.clear(maskEl);
 
       if (previouslyFocused?.isConnected) {

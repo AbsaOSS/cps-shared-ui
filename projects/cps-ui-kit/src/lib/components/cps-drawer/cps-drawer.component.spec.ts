@@ -598,6 +598,31 @@ describe('CpsDrawerComponent', () => {
       expect(document.body.classList).not.toContain('cps-drawer-scroll-locked');
       expect(mockFocusService.trapFocus).not.toHaveBeenCalled();
     }));
+
+    it('releases the scroll lock and focus trap when modal turns off while open', fakeAsync(() => {
+      open();
+      host.modal = false;
+      flush();
+      expect(document.body.classList).not.toContain('cps-drawer-scroll-locked');
+      expect(trapTeardown).toHaveBeenCalledTimes(1);
+      expect(query('cps-drawer')).not.toBeNull();
+    }));
+
+    it('locks scrolling and traps focus when modal turns on while open', fakeAsync(() => {
+      host.modal = false;
+      open();
+      host.modal = true;
+      flush();
+      expect(document.body.classList).toContain('cps-drawer-scroll-locked');
+      expect(mockFocusService.trapFocus).toHaveBeenCalledTimes(1);
+    }));
+
+    it('does not restore focus when modal toggles while open', fakeAsync(() => {
+      open();
+      host.modal = false;
+      flush();
+      expect(mockFocusService.focusElement).not.toHaveBeenCalled();
+    }));
   });
 
   describe('focus management', () => {

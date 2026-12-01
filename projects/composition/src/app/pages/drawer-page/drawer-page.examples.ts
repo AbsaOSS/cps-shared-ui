@@ -18,34 +18,13 @@ export const drawerExamples: Record<string, { html: string; ts?: string }> = {
   </div>
 </cps-drawer>`,
     ts: `
-import {
-  CpsButtonComponent,
-  CpsDrawerComponent,
-  CpsDrawerContentDirective,
-  CpsInputComponent,
-  CpsSelectComponent,
-  CpsTextareaComponent
-} from 'cps-ui-kit';
+visible = false;
 
-@Component({
-  imports: [
-    CpsButtonComponent,
-    CpsDrawerComponent,
-    CpsDrawerContentDirective,
-    CpsInputComponent,
-    CpsSelectComponent,
-    CpsTextareaComponent
-  ]
-})
-export class RightDrawerExampleComponent {
-  visible = false;
-
-  roles = [
-    { label: 'Administrator', value: 'admin' },
-    { label: 'Editor', value: 'editor' },
-    { label: 'Viewer', value: 'viewer' }
-  ];
-}`
+roles = [
+  { label: 'Administrator', value: 'admin' },
+  { label: 'Editor', value: 'editor' },
+  { label: 'Viewer', value: 'viewer' }
+];`
   },
 
   positions: {
@@ -68,16 +47,9 @@ export class RightDrawerExampleComponent {
   <p>Bottom drawer content.</p>
 </cps-drawer>`,
     ts: `
-import { CpsButtonComponent, CpsDrawerComponent } from 'cps-ui-kit';
-
-@Component({
-  imports: [CpsButtonComponent, CpsDrawerComponent]
-})
-export class PositionsExampleComponent {
-  leftVisible = false;
-  topVisible = false;
-  bottomVisible = false;
-}`
+leftVisible = false;
+topVisible = false;
+bottomVisible = false;`
   },
 
   resizable: {
