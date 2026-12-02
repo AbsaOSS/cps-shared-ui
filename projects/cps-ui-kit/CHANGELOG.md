@@ -1,5 +1,12 @@
 # Changelog
 
+## [22.4.0](https://github.com/AbsaOSS/cps-shared-ui/compare/v22.3.0...v22.4.0) (2026-12-02)
+
+
+### Features
+
+* **cps-drawer:** add drawer component ([#954](https://github.com/AbsaOSS/cps-shared-ui/issues/954)) ([6f68d9d](https://github.com/AbsaOSS/cps-shared-ui/commit/6f68d9d875ee709083be1a987d8e7570a6ca426b))
+
 ## [22.3.0](https://github.com/AbsaOSS/cps-shared-ui/compare/v22.2.0...v22.3.0) (2026-11-04)
 
 
