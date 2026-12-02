@@ -113,6 +113,36 @@ export const components: ComponentEntry[] = [
     selector: '.example-content cps-divider'
   },
   {
+    route: '/drawer',
+    name: 'Right drawer',
+    selector: '[role="dialog"]',
+    group: 'Drawer',
+    setup: async (page) => {
+      await page.waitForSelector('.example-content');
+      await page.getByTestId('open-right-drawer').click();
+    }
+  },
+  {
+    route: '/drawer',
+    name: 'Resizable drawer',
+    selector: '[role="dialog"]',
+    group: 'Drawer',
+    setup: async (page) => {
+      await page.waitForSelector('.example-content');
+      await page.getByTestId('open-resizable-drawer').click();
+    }
+  },
+  {
+    route: '/drawer',
+    name: 'Non-modal drawer',
+    selector: '[role="dialog"]',
+    group: 'Drawer',
+    setup: async (page) => {
+      await page.waitForSelector('.example-content');
+      await page.getByTestId('open-non-modal-drawer').click();
+    }
+  },
+  {
     route: '/expansion-panel',
     name: 'Expansion panel',
     selector: '.example-content cps-expansion-panel'

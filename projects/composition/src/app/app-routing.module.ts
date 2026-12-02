@@ -241,6 +241,14 @@ const routes: Routes = [
       )
   },
   {
+    matcher: pathMatcher('drawer'),
+    title: 'Drawer',
+    loadComponent: () =>
+      import('./pages/drawer-page/drawer-page.component').then(
+        (mod) => mod.DrawerPageComponent
+      )
+  },
+  {
     matcher: pathMatcher('menu'),
     title: 'Menu',
     loadComponent: () =>

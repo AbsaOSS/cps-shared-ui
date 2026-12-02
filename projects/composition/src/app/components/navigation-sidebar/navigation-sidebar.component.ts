@@ -79,6 +79,10 @@ export class NavigationSidebarComponent implements OnInit {
       url: '/divider'
     },
     {
+      title: 'Drawer',
+      url: '/drawer'
+    },
+    {
       title: 'Expansion panel',
       url: '/expansion-panel'
     },

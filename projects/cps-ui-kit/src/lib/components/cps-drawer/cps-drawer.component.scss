@@ -1,0 +1,308 @@
+@use '../../../../styles/mixins' as *;
+
+$cps-overlay-background: rgba(0, 0, 0, 0.2);
+$animation-duration: 150ms;
+$animation-easing: cubic-bezier(0, 0, 0.2, 1);
+$resize-handle-size: 0.5rem;
+$resize-handle-hover-background: var(--cps-color-highlight-hover);
+$resize-handle-active-background: var(--cps-color-highlight-active);
+
+.cps-drawer-mask {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+
+  &.cps-drawer-mask-modal {
+    pointer-events: auto;
+    background-color: $cps-overlay-background;
+  }
+
+  &.cps-drawer-left {
+    justify-content: flex-start;
+  }
+
+  &.cps-drawer-right {
+    justify-content: flex-end;
+  }
+
+  &.cps-drawer-top {
+    align-items: flex-start;
+  }
+
+  &.cps-drawer-bottom {
+    align-items: flex-end;
+  }
+}
+
+.cps-drawer {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  background: var(--cps-surface-highlight);
+  color: var(--cps-color-text-dark);
+  box-shadow: 0 0 1.25rem rgba(0, 0, 0, 0.2);
+  font-family: 'Source Sans Pro', sans-serif;
+  font-size: 1rem;
+  font-weight: normal;
+
+  &:focus-visible {
+    @include focus-ring(0.0625rem, 0.125rem, inherit);
+  }
+
+  .cps-drawer-header {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-bottom: 0.0625rem solid var(--cps-color-line-mid);
+
+    &:empty {
+      display: none;
+    }
+
+    .cps-drawer-header-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--cps-color-text-dark);
+    }
+
+    .cps-drawer-close-btn {
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+  }
+
+  .cps-drawer-content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 1rem;
+  }
+
+  .cps-drawer-footer {
+    flex-shrink: 0;
+    padding: 1rem;
+    border-top: 0.0625rem solid var(--cps-color-line-mid);
+
+    &:empty {
+      display: none;
+    }
+  }
+}
+
+.cps-drawer-left .cps-drawer,
+.cps-drawer-right .cps-drawer {
+  height: 100%;
+  max-width: 100vw;
+}
+
+.cps-drawer-top .cps-drawer,
+.cps-drawer-bottom .cps-drawer {
+  width: 100%;
+  max-height: 100vh;
+}
+
+.cps-drawer-resize-handle {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  touch-action: none;
+
+  &:hover,
+  &:focus-visible {
+    background-color: $resize-handle-hover-background;
+  }
+
+  // not the shared focus-ring mixin: it forces position: relative, which would
+  // pull the handle out of its absolute edge position
+  &:focus-visible {
+    outline: 0.125rem solid var(--cps-color-calm);
+    outline-offset: -0.125rem;
+  }
+
+  .cps-drawer-resize-handle-grip {
+    display: block;
+    border-radius: 0.125rem;
+    background-color: var(--cps-color-calm);
+  }
+}
+
+.cps-drawer-resizing {
+  user-select: none;
+
+  .cps-drawer-resize-handle {
+    background-color: $resize-handle-active-background;
+  }
+}
+
+.cps-drawer-left .cps-drawer-resize-handle,
+.cps-drawer-right .cps-drawer-resize-handle {
+  top: 0;
+  bottom: 0;
+  width: $resize-handle-size;
+  cursor: col-resize;
+
+  .cps-drawer-resize-handle-grip {
+    width: 0.125rem;
+    height: 2rem;
+  }
+}
+
+.cps-drawer-left .cps-drawer-resize-handle {
+  right: 0;
+}
+
+.cps-drawer-right .cps-drawer-resize-handle {
+  left: 0;
+}
+
+.cps-drawer-top .cps-drawer-resize-handle,
+.cps-drawer-bottom .cps-drawer-resize-handle {
+  left: 0;
+  right: 0;
+  height: $resize-handle-size;
+  cursor: row-resize;
+
+  .cps-drawer-resize-handle-grip {
+    width: 2rem;
+    height: 0.125rem;
+  }
+}
+
+.cps-drawer-top .cps-drawer-resize-handle {
+  bottom: 0;
+}
+
+.cps-drawer-bottom .cps-drawer-resize-handle {
+  top: 0;
+}
+
+.cps-drawer-scroll-locked {
+  overflow: hidden;
+}
+
+// Only the modal mask has a background to fade; animating it on a non-modal mask flashes the overlay
+.cps-drawer-mask-modal.cps-drawer-mask-enter {
+  animation: cps-drawer-mask-enter-animation $animation-duration forwards;
+}
+
+.cps-drawer-mask-modal.cps-drawer-mask-leave {
+  animation: cps-drawer-mask-leave-animation $animation-duration forwards;
+}
+
+.cps-drawer-enter-left {
+  animation: cps-drawer-enter-left-animation $animation-duration
+    $animation-easing;
+}
+
+.cps-drawer-enter-right {
+  animation: cps-drawer-enter-right-animation $animation-duration
+    $animation-easing;
+}
+
+.cps-drawer-enter-top {
+  animation: cps-drawer-enter-top-animation $animation-duration
+    $animation-easing;
+}
+
+.cps-drawer-enter-bottom {
+  animation: cps-drawer-enter-bottom-animation $animation-duration
+    $animation-easing;
+}
+
+.cps-drawer-leave-left {
+  animation: cps-drawer-enter-left-animation $animation-duration
+    $animation-easing reverse forwards;
+}
+
+.cps-drawer-leave-right {
+  animation: cps-drawer-enter-right-animation $animation-duration
+    $animation-easing reverse forwards;
+}
+
+.cps-drawer-leave-top {
+  animation: cps-drawer-enter-top-animation $animation-duration
+    $animation-easing reverse forwards;
+}
+
+.cps-drawer-leave-bottom {
+  animation: cps-drawer-enter-bottom-animation $animation-duration
+    $animation-easing reverse forwards;
+}
+
+@keyframes cps-drawer-mask-enter-animation {
+  from {
+    background-color: transparent;
+  }
+  to {
+    background-color: $cps-overlay-background;
+  }
+}
+
+@keyframes cps-drawer-mask-leave-animation {
+  from {
+    background-color: $cps-overlay-background;
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes cps-drawer-enter-left-animation {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes cps-drawer-enter-right-animation {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes cps-drawer-enter-top-animation {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes cps-drawer-enter-bottom-animation {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cps-drawer-mask-enter,
+  .cps-drawer-mask-leave,
+  .cps-drawer-enter-left,
+  .cps-drawer-enter-right,
+  .cps-drawer-enter-top,
+  .cps-drawer-enter-bottom,
+  .cps-drawer-leave-left,
+  .cps-drawer-leave-right,
+  .cps-drawer-leave-top,
+  .cps-drawer-leave-bottom {
+    animation-duration: 1ms;
+  }
+}

@@ -1,0 +1,87 @@
+@if (visible()) {
+  <div
+    data-testid="cps-drawer-mask"
+    [class]="maskClass()"
+    [class.cps-drawer-mask-modal]="modal()"
+    [style]="maskStyle()"
+    [animate.enter]="'cps-drawer-mask-enter'"
+    [animate.leave]="'cps-drawer-mask-leave'"
+    (mousedown)="onMaskMouseDown($event)">
+    <div
+      #container
+      data-testid="cps-drawer"
+      class="cps-drawer"
+      role="dialog"
+      tabindex="-1"
+      [class]="drawerClass()"
+      [style]="drawerStyle()"
+      [class.cps-drawer-resizing]="resizing()"
+      [attr.aria-modal]="modal() ? 'true' : null"
+      [attr.aria-label]="accessibleName()"
+      [attr.aria-labelledby]="headerTitle() ? titleId : null"
+      [style.width]="isHorizontal() ? cvtSize() : null"
+      [style.min-width]="isHorizontal() && resizable() ? cvtMinSize() : null"
+      [style.max-width]="isHorizontal() ? cvtMaxSize() : null"
+      [style.height]="isHorizontal() ? null : cvtSize()"
+      [style.min-height]="!isHorizontal() && resizable() ? cvtMinSize() : null"
+      [style.max-height]="isHorizontal() ? null : cvtMaxSize()"
+      [animate.enter]="enterClass()"
+      [animate.leave]="leaveClass()">
+      <div class="cps-drawer-header" data-testid="cps-drawer-header">
+        @if (headerTitle()) {
+          <span
+            class="cps-drawer-header-title"
+            data-testid="cps-drawer-header-title"
+            role="heading"
+            [attr.aria-level]="headingLevel()"
+            [id]="titleId"
+            >{{ headerTitle() }}</span
+          >
+        }
+        <ng-content select="[cpsDrawerHeader]"></ng-content>
+        @if (showCloseBtn()) {
+          <cps-button
+            class="cps-drawer-close-btn"
+            data-testid="cps-drawer-close-btn"
+            icon="close-x-2"
+            ariaLabel="Close drawer"
+            size="small"
+            width="2rem"
+            color="graphite"
+            type="borderless"
+            (clicked)="close()">
+          </cps-button>
+        }
+      </div>
+      <div class="cps-drawer-content" data-testid="cps-drawer-content">
+        <ng-content></ng-content>
+        @if (contentTemplate(); as content) {
+          <ng-container [ngTemplateOutlet]="content.template" />
+        }
+      </div>
+      <div class="cps-drawer-footer" data-testid="cps-drawer-footer">
+        <ng-content select="[cpsDrawerFooter]"></ng-content>
+      </div>
+      @if (resizable()) {
+        <div
+          class="cps-drawer-resize-handle"
+          data-testid="cps-drawer-resize-handle"
+          role="separator"
+          tabindex="0"
+          aria-label="Resize drawer"
+          aria-description="Use arrow keys to resize"
+          [attr.aria-orientation]="isHorizontal() ? 'vertical' : 'horizontal'"
+          [attr.aria-valuenow]="currentPx()"
+          [attr.aria-valuemin]="minPx()"
+          [attr.aria-valuemax]="maxPx()"
+          (pointerdown)="onResizeStart($event)"
+          (pointermove)="onResizeMove($event)"
+          (pointerup)="onResizeEnd()"
+          (pointercancel)="onResizeEnd()"
+          (keydown)="onResizeKeydown($event)">
+          <span class="cps-drawer-resize-handle-grip" aria-hidden="true"></span>
+        </div>
+      }
+    </div>
+  </div>
+}
