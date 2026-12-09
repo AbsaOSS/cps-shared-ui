@@ -1,5 +1,12 @@
 # Changelog
 
+## [21.34.0](https://github.com/AbsaOSS/cps-shared-ui/compare/v21.33.0...v21.34.0) (2026-12-09)
+
+
+### Features
+
+* **cps-autocomplete, cps-select:** prevent default on mousedown to a… ([#960](https://github.com/AbsaOSS/cps-shared-ui/issues/960)) ([38e3324](https://github.com/AbsaOSS/cps-shared-ui/commit/38e33242cffe446700946c59aab1eedf29add58d))
+
 ## [21.33.0](https://github.com/AbsaOSS/cps-shared-ui/compare/v21.32.0...v21.33.0) (2026-11-05)
 
 
