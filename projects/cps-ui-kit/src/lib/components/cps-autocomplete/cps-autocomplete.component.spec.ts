@@ -75,6 +75,12 @@ describe('CpsAutocompleteComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should prevent default on options list mousedown so pressing its scrollbar does not blur the input and close the list', () => {
+    const event = new MouseEvent('mousedown', { cancelable: true });
+    component.optionsList.nativeElement.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
   it('should update virtualScrollItemSizePx when root font size changes', () => {
     mockFontSize.set(20);
     expect(component.virtualScrollItemSizePx()).toBe(20 * 2.75);

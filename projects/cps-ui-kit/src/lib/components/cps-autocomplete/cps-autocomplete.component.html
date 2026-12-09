@@ -216,7 +216,8 @@
         aria-orientation="vertical"
         [attr.aria-multiselectable]="!!multiple"
         class="cps-autocomplete-options"
-        [style.width.px]="autocompleteBoxWidthPx">
+        [style.width.px]="autocompleteBoxWidthPx"
+        (mousedown)="$event.preventDefault()">
         @if (loading && showLoadingMessage) {
           <div
             class="cps-autocomplete-options-loading"
