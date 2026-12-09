@@ -72,6 +72,12 @@ describe('CpsSelectComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should prevent default on options list mousedown so pressing its scrollbar does not blur the box and close the list', () => {
+    const event = new MouseEvent('mousedown', { cancelable: true });
+    component.optionsList.nativeElement.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
   describe('Display', () => {
     it('should display the label when provided', () => {
       fixture.componentRef.setInput('label', 'Test Label');

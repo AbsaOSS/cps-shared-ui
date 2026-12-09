@@ -178,7 +178,8 @@
         aria-orientation="vertical"
         [attr.aria-multiselectable]="!!multiple"
         class="cps-select-options"
-        [style.width.px]="selectBoxWidthPx">
+        [style.width.px]="selectBoxWidthPx"
+        (mousedown)="$event.preventDefault()">
         @if (!virtualScroll) {
           @if (multiple && selectAll && options.length > 1) {
             <div
