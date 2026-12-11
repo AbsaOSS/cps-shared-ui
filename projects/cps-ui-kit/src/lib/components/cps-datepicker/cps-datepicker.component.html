@@ -35,6 +35,13 @@
     [persistentClear]="persistentClear"
     [appearance]="appearance"
     [error]="error"></cps-input>
+  <div
+    class="cps-sr-only"
+    data-testid="cps-datepicker-status"
+    aria-live="polite"
+    aria-atomic="true">
+    {{ rangeStatus }}
+  </div>
   <cps-menu
     #calendarMenu
     [withArrow]="false"

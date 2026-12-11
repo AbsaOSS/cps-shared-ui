@@ -213,8 +213,9 @@ export class CpsDatepickerComponent
    */
   @Input() set value(value: CpsDatepickerValue) {
     this._value = value;
-    if (this._isStartOnlyRange(value)) return;
     this.stringDate = this._valueToString(value);
+    if (this._isStartOnlyRange(value)) return;
+    this._committedValue = value;
     this.onChange(value);
   }
 
@@ -253,6 +254,7 @@ export class CpsDatepickerComponent
 
   private _statusChangesSubscription?: Subscription;
   private _value: CpsDatepickerValue = null;
+  private _committedValue: CpsDatepickerValue = null;
   private _focusCalendarOnOpen = false;
   private _suppressNextContentClick = false;
   private _captureKeydown = (e: KeyboardEvent) => this._onCaptureKeydown(e);
@@ -431,10 +433,22 @@ export class CpsDatepickerComponent
     this.valueChanged.emit(value);
   }
 
-  // The calendar reports [start, null] after the first click of a range; it stays
-  // internal so the input text and the form value always show the same dates.
+  // The calendar reports [start, null] after the first click of a range. The input
+  // shows it, but the form value only changes once the range is complete.
   private _isStartOnlyRange(value: CpsDatepickerValue): value is Date[] {
     return Array.isArray(value) && !!value[0] && !value[1];
+  }
+
+  get rangeStatus(): string {
+    return this._isStartOnlyRange(this._value)
+      ? `Start date ${this._dateToString(this._value[0])} selected. Select an end date.`
+      : '';
+  }
+
+  private _cancelStartOnlyRange() {
+    if (!this._isStartOnlyRange(this._value)) return;
+    this._value = this._committedValue;
+    this.stringDate = this._valueToString(this._value);
   }
 
   private _completeStartOnlyRange() {
@@ -764,7 +778,11 @@ export class CpsDatepickerComponent
     this._removeCalendarListeners();
     this._calendarContainer = null;
     if (this.disabled || !this.isOpened) return;
-    this._updateValueFromInputString();
+    if (reason === CpsMenuHideReason.KEYDOWN_ESCAPE) {
+      this._cancelStartOnlyRange();
+    } else {
+      this._updateValueFromInputString();
+    }
     this.toggleCalendar(false, reason !== CpsMenuHideReason.CLICK_OUTSIDE);
   }
 

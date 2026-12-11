@@ -12,6 +12,7 @@ import {
   CpsDatepickerValue
 } from './cps-datepicker.component';
 import { CpsMenuHideReason } from '../cps-menu/cps-menu.component';
+import { DomHandler } from '../../primeng-temp/dom/public_api';
 import {
   DatePicker,
   DatePickerModule
@@ -340,9 +341,9 @@ describe('CpsDatepickerComponent', () => {
       expect(component.stringDate).toBe('01/06/2026 - 15/06/2026');
     });
 
-    it('should not change the input text while the end date is not chosen', () => {
+    it('should show the start date in the input while the end date is not chosen', () => {
       component.writeValue([new Date(2026, 5, 1), null] as unknown as Date[]);
-      expect(component.stringDate).toBe('');
+      expect(component.stringDate).toBe('01/06/2026');
     });
 
     it('should parse a typed range', () => {
@@ -1846,6 +1847,14 @@ class RangeFormHostComponent {
 describe('Date picker range selection through the calendar', () => {
   const settle = () => new Promise((resolve) => setTimeout(resolve, 80));
 
+  beforeEach(() => {
+    jest.spyOn(DomHandler, 'isTouchDevice').mockReturnValue(false);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   async function openCalendar(minDate?: Date) {
     await TestBed.configureTestingModule({
       imports: [RangeFormHostComponent, NoopAnimationsModule]
@@ -1915,16 +1924,18 @@ describe('Date picker range selection through the calendar', () => {
     expect(end).toEqual(start);
   });
 
-  it('should keep the input text equal to the form value while a new range is being picked', async () => {
+  it('should show the picked start date in the input while the form value keeps the previous range', async () => {
     const { fixture, datepicker, control, clickDay } = await openCalendar();
     const year = new Date().getFullYear();
     control.setValue([new Date(year, 5, 1), new Date(year, 5, 16)]);
     fixture.detectChanges();
-    const previousText = datepicker.stringDate;
 
     clickDay(10);
 
-    expect(datepicker.stringDate).toBe(previousText);
+    const month = String(new Date().getMonth() + 1).padStart(2, '0');
+    expect(datepicker.stringDate).toBe(
+      `10/${month}/${new Date().getFullYear()}`
+    );
     expect((control.value as Date[])[1].getDate()).toBe(16);
   });
 
