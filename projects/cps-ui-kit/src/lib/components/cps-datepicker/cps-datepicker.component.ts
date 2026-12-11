@@ -214,7 +214,7 @@ export class CpsDatepickerComponent
   @Input() set value(value: CpsDatepickerValue) {
     this._value = value;
     this.stringDate = this._valueToString(value);
-    this.onChange(value);
+    if (!this._isStartOnlyRange(value)) this.onChange(value);
   }
 
   get value(): CpsDatepickerValue {
@@ -430,6 +430,17 @@ export class CpsDatepickerComponent
     this.valueChanged.emit(value);
   }
 
+  // The calendar reports [start, null] after the first click of a range.
+  private _isStartOnlyRange(value: CpsDatepickerValue): value is Date[] {
+    return Array.isArray(value) && !!value[0] && !value[1];
+  }
+
+  private _completeStartOnlyRange() {
+    if (this._isStartOnlyRange(this._value)) {
+      this._updateValue([this._value[0], this._value[0]]);
+    }
+  }
+
   private _updateValueFromInputString() {
     if (!this.stringDate) {
       this._updateValue(null);
@@ -480,8 +491,10 @@ export class CpsDatepickerComponent
     minDate?: Date,
     maxDate?: Date
   ): boolean {
-    if (minDate && date.getTime() < minDate.getTime()) return false;
-    if (maxDate && date.getTime() > maxDate.getTime()) return false;
+    const startOfDay = (d: Date) =>
+      new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    if (minDate && date.getTime() < startOfDay(minDate)) return false;
+    if (maxDate && date.getTime() > startOfDay(maxDate)) return false;
     return true;
   }
 
@@ -769,6 +782,7 @@ export class CpsDatepickerComponent
 
   toggleCalendar(show?: boolean, needFocusInput = true) {
     if (this.disabled || this.isOpened === show) return;
+    if (this.isOpened && show !== true) this._completeStartOnlyRange();
 
     const target =
       this.datepickerInput.elementRef.nativeElement.querySelector(

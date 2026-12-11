@@ -5,9 +5,12 @@ import {
   TestBed,
   tick
 } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { CpsDatepickerComponent } from './cps-datepicker.component';
+import {
+  CpsDatepickerComponent,
+  CpsDatepickerValue
+} from './cps-datepicker.component';
 import { CpsMenuHideReason } from '../cps-menu/cps-menu.component';
 import {
   DatePicker,
@@ -1822,5 +1825,93 @@ describe('Date picker range selection order', () => {
     expect(first?.[1]).toBeNull();
     expect(second?.[0]?.getDate()).toBe(10);
     expect(second?.[1]?.getDate()).toBe(15);
+  });
+});
+
+@Component({
+  imports: [CpsDatepickerComponent, ReactiveFormsModule],
+  template: `<cps-datepicker
+    [formControl]="control"
+    selectionMode="range"
+    dateFormat="DD/MM/YYYY"
+    ariaLabel="Range"
+    [minDate]="minDate" />`
+})
+class RangeFormHostComponent {
+  @ViewChild(CpsDatepickerComponent) datepicker!: CpsDatepickerComponent;
+  control = new FormControl<CpsDatepickerValue>(null);
+  minDate: Date | undefined;
+}
+
+describe('Date picker range selection through the calendar', () => {
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 80));
+
+  async function openCalendar(minDate?: Date) {
+    await TestBed.configureTestingModule({
+      imports: [RangeFormHostComponent, NoopAnimationsModule]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(RangeFormHostComponent);
+    fixture.componentInstance.minDate = minDate;
+    fixture.detectChanges();
+    const { datepicker, control } = fixture.componentInstance;
+    datepicker.toggleCalendar(true);
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+
+    const clickDay = (day: number) => {
+      const cell = (
+        Array.from(
+          document.querySelectorAll('span[data-date]:not(.p-disabled)')
+        ) as HTMLElement[]
+      ).find((el) => el.textContent?.trim() === String(day));
+      cell!.click();
+      fixture.detectChanges();
+    };
+    return { fixture, datepicker, control, clickDay };
+  }
+
+  it('should not pass an incomplete range with a null end date to the form control', async () => {
+    const { control, clickDay } = await openCalendar();
+
+    clickDay(10);
+
+    const value = control.value as (Date | null)[] | null;
+    expect(value?.some((date) => date === null) ?? false).toBe(false);
+  });
+
+  it('should complete a start-only range on the first day of a minDate that has a time of day', async () => {
+    const now = new Date();
+    const noonOnFirstOfMonth = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      1,
+      12
+    );
+    const { fixture, datepicker, control, clickDay } =
+      await openCalendar(noonOnFirstOfMonth);
+
+    clickDay(1);
+    datepicker.onInputEnterClicked();
+    fixture.detectChanges();
+    await settle();
+
+    expect(control.value).not.toBeNull();
+    const [start, end] = control.value as Date[];
+    expect(start.getDate()).toBe(1);
+    expect(end.getDate()).toBe(1);
+  });
+
+  it('should complete a start-only range to a single day when the calendar is closed with toggleCalendar(false)', async () => {
+    const { fixture, datepicker, control, clickDay } = await openCalendar();
+
+    clickDay(10);
+    datepicker.toggleCalendar(false);
+    fixture.detectChanges();
+    await settle();
+
+    const [start, end] = control.value as Date[];
+    expect(start.getDate()).toBe(10);
+    expect(end).toEqual(start);
   });
 });
