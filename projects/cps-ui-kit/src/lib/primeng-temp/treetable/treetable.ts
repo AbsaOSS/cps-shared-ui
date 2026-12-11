@@ -4,7 +4,8 @@
  * Original file: packages/primeng/src/treetable/treetable.ts
  * Modified: import paths rewritten to resolve locally; // @ts-nocheck added because this
  * repository's TypeScript config is stricter than PrimeNG's own (strict, noImplicitOverride,
- * noUnusedLocals/Parameters, etc.). No runtime logic was changed. See ../NOTICE.md.
+ * noUnusedLocals/Parameters, etc.). Internal ngModel bindings were marked standalone
+ * to avoid consumer-form registration. See ../NOTICE.md, modification 9.
  * Original license: MIT, Copyright (c) 2016-2026 PrimeTek.
  */
 import { CommonModule, isPlatformBrowser } from '@angular/common';
