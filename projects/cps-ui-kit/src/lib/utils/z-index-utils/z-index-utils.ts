@@ -13,6 +13,9 @@ export type CpsZIndexLayer = 'modal' | 'overlay' | 'tooltip';
  * Registers an element in the shared z-index registry and writes the resulting
  * value to its inline style.
  *
+ * Before registering an already registered element again, call clearCpsZIndex
+ * on it; otherwise its previous registry entry remains after dismissal.
+ *
  * cps-ui-kit's own overlays - dialogs, notifications, drawers, menus and
  * tooltips - all register here. An application that renders an overlay of its
  * own (a third-party offcanvas, a custom panel) should register it through
