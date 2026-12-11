@@ -213,8 +213,9 @@ export class CpsDatepickerComponent
    */
   @Input() set value(value: CpsDatepickerValue) {
     this._value = value;
+    if (this._isStartOnlyRange(value)) return;
     this.stringDate = this._valueToString(value);
-    if (!this._isStartOnlyRange(value)) this.onChange(value);
+    this.onChange(value);
   }
 
   get value(): CpsDatepickerValue {
@@ -430,7 +431,8 @@ export class CpsDatepickerComponent
     this.valueChanged.emit(value);
   }
 
-  // The calendar reports [start, null] after the first click of a range.
+  // The calendar reports [start, null] after the first click of a range; it stays
+  // internal so the input text and the form value always show the same dates.
   private _isStartOnlyRange(value: CpsDatepickerValue): value is Date[] {
     return Array.isArray(value) && !!value[0] && !value[1];
   }
@@ -442,7 +444,9 @@ export class CpsDatepickerComponent
   }
 
   private _updateValueFromInputString() {
-    if (!this.stringDate) {
+    if (this._isStartOnlyRange(this._value)) {
+      this._completeStartOnlyRange();
+    } else if (!this.stringDate) {
       this._updateValue(null);
     } else {
       this._updateValue(this._stringToValue(this.stringDate, true));

@@ -340,9 +340,9 @@ describe('CpsDatepickerComponent', () => {
       expect(component.stringDate).toBe('01/06/2026 - 15/06/2026');
     });
 
-    it('should show only the start date while the end date is not chosen', () => {
+    it('should not change the input text while the end date is not chosen', () => {
       component.writeValue([new Date(2026, 5, 1), null] as unknown as Date[]);
-      expect(component.stringDate).toBe('01/06/2026');
+      expect(component.stringDate).toBe('');
     });
 
     it('should parse a typed range', () => {
@@ -1907,6 +1907,35 @@ describe('Date picker range selection through the calendar', () => {
 
     clickDay(10);
     datepicker.toggleCalendar(false);
+    fixture.detectChanges();
+    await settle();
+
+    const [start, end] = control.value as Date[];
+    expect(start.getDate()).toBe(10);
+    expect(end).toEqual(start);
+  });
+
+  it('should keep the input text equal to the form value while a new range is being picked', async () => {
+    const { fixture, datepicker, control, clickDay } = await openCalendar();
+    const year = new Date().getFullYear();
+    control.setValue([new Date(year, 5, 1), new Date(year, 5, 16)]);
+    fixture.detectChanges();
+    const previousText = datepicker.stringDate;
+
+    clickDay(10);
+
+    expect(datepicker.stringDate).toBe(previousText);
+    expect((control.value as Date[])[1].getDate()).toBe(16);
+  });
+
+  it('should replace the previous range with a one-day range when the calendar is closed after picking a new start', async () => {
+    const { fixture, datepicker, control, clickDay } = await openCalendar();
+    const year = new Date().getFullYear();
+    control.setValue([new Date(year, 5, 1), new Date(year, 5, 16)]);
+    fixture.detectChanges();
+
+    clickDay(10);
+    datepicker.onInputEnterClicked();
     fixture.detectChanges();
     await settle();
 
