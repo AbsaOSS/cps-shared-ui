@@ -68,3 +68,4 @@ export * from './lib/services/cps-cron-validation/cps-cron-validation.service';
 export * from './lib/services/cps-live-announcer/cps-live-announcer.service';
 
 export * from './lib/utils/colors-utils/colors-utils';
+export * from './lib/utils/z-index-utils/z-index-utils';
