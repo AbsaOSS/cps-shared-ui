@@ -165,6 +165,10 @@ $disabled-day-color: var(--cps-color-text-light);
       background: $color-selected-background;
       font-weight: bold;
     }
+    .p-datepicker table td > span.p-datepicker-day-selected-range {
+      color: $color-calm;
+      background: $color-highlight;
+    }
     .p-datepicker table td > span:focus {
       overflow: visible;
       @include focus-ring(0.0625rem, 0.125rem, 50%);
@@ -178,6 +182,13 @@ $disabled-day-color: var(--cps-color-text-light);
       color: $color-calm;
       background: $color-selected-background;
       font-weight: bold;
+    }
+    .p-datepicker
+      table
+      td.p-datepicker-today
+      > span.p-datepicker-day-selected-range {
+      color: $color-calm;
+      background: $color-highlight;
     }
     .p-datepicker .p-datepicker-buttonbar {
       padding: 0.5rem 0 0;

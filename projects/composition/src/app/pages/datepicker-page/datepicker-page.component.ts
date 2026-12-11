@@ -1,3 +1,4 @@
+import { JsonPipe } from '@angular/common';
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   FormsModule,
@@ -18,7 +19,8 @@ import { datepickerExamples } from './datepicker-page.examples';
     FormsModule,
     ReactiveFormsModule,
     ComponentDocsViewerComponent,
-    CodeExampleComponent
+    CodeExampleComponent,
+    JsonPipe
   ],
   selector: 'app-datepicker-page',
   templateUrl: './datepicker-page.component.html',
@@ -29,6 +31,7 @@ import { datepickerExamples } from './datepicker-page.examples';
 export class DatepickerPageComponent implements OnInit {
   form!: UntypedFormGroup;
   syncVal = null;
+  rangeVal: Date[] | null = null;
   today = new Date();
 
   defaultDate = new Date(2023, 2, 16);

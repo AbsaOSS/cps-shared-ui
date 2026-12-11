@@ -317,6 +317,117 @@ describe('CpsDatepickerComponent', () => {
     });
   });
 
+  describe('Range selection', () => {
+    beforeEach(() => {
+      fixture.componentRef.setInput('selectionMode', 'range');
+      fixture.componentRef.setInput('dateFormat', 'DD/MM/YYYY');
+    });
+
+    it('should default selectionMode to single', () => {
+      const single = TestBed.createComponent(CpsDatepickerComponent);
+      expect(single.componentInstance.selectionMode).toBe('single');
+    });
+
+    it('should show the format twice as the default placeholder', () => {
+      expect(component.defaultPlaceholder).toBe('DD/MM/YYYY - DD/MM/YYYY');
+    });
+
+    it('should format a range as "start - end"', () => {
+      component.writeValue([new Date(2026, 5, 1), new Date(2026, 5, 15)]);
+      expect(component.stringDate).toBe('01/06/2026 - 15/06/2026');
+    });
+
+    it('should show only the start date while the end date is not chosen', () => {
+      component.writeValue([new Date(2026, 5, 1), null] as unknown as Date[]);
+      expect(component.stringDate).toBe('01/06/2026');
+    });
+
+    it('should parse a typed range', () => {
+      component.onInputValueChanged('01/06/2026 - 15/06/2026');
+      expect(component.value).toEqual([
+        new Date(2026, 5, 1),
+        new Date(2026, 5, 15)
+      ]);
+    });
+
+    it('should not turn a lone typed date into a range while typing', () => {
+      component.onInputValueChanged('01/06/2026');
+      expect(component.value).toBeNull();
+    });
+
+    it('should complete a lone date to a single-day range on blur', () => {
+      component.onInputValueChanged('01/06/2026');
+      component.onInputBlur();
+      expect(component.value).toEqual([
+        new Date(2026, 5, 1),
+        new Date(2026, 5, 1)
+      ]);
+      expect(component.stringDate).toBe('01/06/2026 - 01/06/2026');
+    });
+
+    it('should complete a start-only calendar selection when the calendar closes', () => {
+      component.writeValue([new Date(2026, 5, 1), null] as unknown as Date[]);
+      component.isOpened = true;
+      component.onBeforeCalendarHidden(CpsMenuHideReason.CLICK_OUTSIDE);
+      expect(component.value).toEqual([
+        new Date(2026, 5, 1),
+        new Date(2026, 5, 1)
+      ]);
+    });
+
+    it('should reject a range ending before it starts', () => {
+      component.onInputValueChanged('15/06/2026 - 01/06/2026');
+      expect(component.value).toBeNull();
+    });
+
+    it('should reject a range containing a date outside minDate and maxDate', () => {
+      fixture.componentRef.setInput('minDate', new Date(2026, 5, 5));
+      fixture.componentRef.setInput('maxDate', new Date(2026, 5, 20));
+      component.onInputValueChanged('01/06/2026 - 15/06/2026');
+      expect(component.value).toBeNull();
+      component.onInputValueChanged('10/06/2026 - 25/06/2026');
+      expect(component.value).toBeNull();
+    });
+
+    it('should report an invalid range string as an error', () => {
+      component.stringDate = '01/06/2026 - nope';
+      (component as any)._checkErrors();
+      expect(component.error).toBe('Date is invalid');
+    });
+
+    it('should accept a lone date as valid since it completes on blur', () => {
+      component.stringDate = '01/06/2026';
+      (component as any)._checkErrors();
+      expect(component.error).toBe('');
+    });
+
+    it('should keep the calendar open until the end date is chosen', () => {
+      const toggle = jest.spyOn(component, 'toggleCalendar');
+      const emitted = jest.spyOn(component.valueChanged, 'emit');
+      component.writeValue([new Date(2026, 5, 1), null] as unknown as Date[]);
+      component.onSelectCalendarDate(new Date(2026, 5, 1));
+      expect(toggle).not.toHaveBeenCalled();
+      expect(emitted).not.toHaveBeenCalled();
+    });
+
+    it('should close the calendar and emit once the range is complete', () => {
+      const toggle = jest.spyOn(component, 'toggleCalendar');
+      const emitted = jest.spyOn(component.valueChanged, 'emit');
+      const range = [new Date(2026, 5, 1), new Date(2026, 5, 15)];
+      component.writeValue(range);
+      component.onSelectCalendarDate(new Date(2026, 5, 15));
+      expect(toggle).toHaveBeenCalledWith(false);
+      expect(emitted).toHaveBeenCalledWith(range);
+    });
+
+    it('should clear the range when the calendar is cleared', () => {
+      component.writeValue([new Date(2026, 5, 1), new Date(2026, 5, 15)]);
+      component.onSelectCalendarDate(null);
+      expect(component.value).toBeNull();
+      expect(component.stringDate).toBe('');
+    });
+  });
+
   describe('_parseFormatParts', () => {
     it('should warn and return null when date parts cannot be parsed as numbers', () => {
       const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -1664,5 +1775,52 @@ describe('Date picker cells: aria-disabled', () => {
         y === selected ? null : 'true'
       );
     });
+  });
+});
+
+// CpsDatepickerComponent.onSelectCalendarDate relies on the model already holding
+// the clicked date when the calendar's onSelect fires
+@Component({
+  imports: [DatePickerModule, FormsModule],
+  template: `<p-datepicker
+    [inline]="true"
+    selectionMode="range"
+    [(ngModel)]="value"
+    (onSelect)="valuesOnSelect.push(value)" />`
+})
+class InlineRangePickerHostComponent {
+  value: (Date | null)[] | null = null;
+  valuesOnSelect: ((Date | null)[] | null)[] = [];
+}
+
+describe('Date picker range selection order', () => {
+  it('should update the model before onSelect fires for each click', async () => {
+    await TestBed.configureTestingModule({
+      imports: [InlineRangePickerHostComponent, NoopAnimationsModule]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(InlineRangePickerHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const days = () =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll(
+          'span[data-date]:not(.p-disabled)'
+        )
+      ) as HTMLElement[];
+    const day = (n: number) =>
+      days().find((d) => d.textContent?.trim() === String(n))!;
+
+    day(10).click();
+    fixture.detectChanges();
+    day(15).click();
+    fixture.detectChanges();
+
+    const [first, second] = fixture.componentInstance.valuesOnSelect;
+    expect(first?.[0]?.getDate()).toBe(10);
+    expect(first?.[1]).toBeNull();
+    expect(second?.[0]?.getDate()).toBe(10);
+    expect(second?.[1]?.getDate()).toBe(15);
   });
 });
