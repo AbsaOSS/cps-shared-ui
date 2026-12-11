@@ -5,10 +5,14 @@ import {
   TestBed,
   tick
 } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { CpsDatepickerComponent } from './cps-datepicker.component';
+import {
+  CpsDatepickerComponent,
+  CpsDatepickerValue
+} from './cps-datepicker.component';
 import { CpsMenuHideReason } from '../cps-menu/cps-menu.component';
+import { DomHandler } from '../../primeng-temp/dom/public_api';
 import {
   DatePicker,
   DatePickerModule
@@ -314,6 +318,117 @@ describe('CpsDatepickerComponent', () => {
       component.writeValue(null);
       component.onInputValueChanged('15/06/2026');
       expect(component.value).toEqual(new Date(2026, 5, 15));
+    });
+  });
+
+  describe('Range selection', () => {
+    beforeEach(() => {
+      fixture.componentRef.setInput('selectionMode', 'range');
+      fixture.componentRef.setInput('dateFormat', 'DD/MM/YYYY');
+    });
+
+    it('should default selectionMode to single', () => {
+      const single = TestBed.createComponent(CpsDatepickerComponent);
+      expect(single.componentInstance.selectionMode).toBe('single');
+    });
+
+    it('should show the format twice as the default placeholder', () => {
+      expect(component.defaultPlaceholder).toBe('DD/MM/YYYY - DD/MM/YYYY');
+    });
+
+    it('should format a range as "start - end"', () => {
+      component.writeValue([new Date(2026, 5, 1), new Date(2026, 5, 15)]);
+      expect(component.stringDate).toBe('01/06/2026 - 15/06/2026');
+    });
+
+    it('should show the start date in the input while the end date is not chosen', () => {
+      component.writeValue([new Date(2026, 5, 1), null] as unknown as Date[]);
+      expect(component.stringDate).toBe('01/06/2026');
+    });
+
+    it('should parse a typed range', () => {
+      component.onInputValueChanged('01/06/2026 - 15/06/2026');
+      expect(component.value).toEqual([
+        new Date(2026, 5, 1),
+        new Date(2026, 5, 15)
+      ]);
+    });
+
+    it('should not turn a lone typed date into a range while typing', () => {
+      component.onInputValueChanged('01/06/2026');
+      expect(component.value).toBeNull();
+    });
+
+    it('should complete a lone date to a single-day range on blur', () => {
+      component.onInputValueChanged('01/06/2026');
+      component.onInputBlur();
+      expect(component.value).toEqual([
+        new Date(2026, 5, 1),
+        new Date(2026, 5, 1)
+      ]);
+      expect(component.stringDate).toBe('01/06/2026 - 01/06/2026');
+    });
+
+    it('should complete a start-only calendar selection when the calendar closes', () => {
+      component.writeValue([new Date(2026, 5, 1), null] as unknown as Date[]);
+      component.isOpened = true;
+      component.onBeforeCalendarHidden(CpsMenuHideReason.CLICK_OUTSIDE);
+      expect(component.value).toEqual([
+        new Date(2026, 5, 1),
+        new Date(2026, 5, 1)
+      ]);
+    });
+
+    it('should reject a range ending before it starts', () => {
+      component.onInputValueChanged('15/06/2026 - 01/06/2026');
+      expect(component.value).toBeNull();
+    });
+
+    it('should reject a range containing a date outside minDate and maxDate', () => {
+      fixture.componentRef.setInput('minDate', new Date(2026, 5, 5));
+      fixture.componentRef.setInput('maxDate', new Date(2026, 5, 20));
+      component.onInputValueChanged('01/06/2026 - 15/06/2026');
+      expect(component.value).toBeNull();
+      component.onInputValueChanged('10/06/2026 - 25/06/2026');
+      expect(component.value).toBeNull();
+    });
+
+    it('should report an invalid range string as an error', () => {
+      component.stringDate = '01/06/2026 - nope';
+      (component as any)._checkErrors();
+      expect(component.error).toBe('Date is invalid');
+    });
+
+    it('should accept a lone date as valid since it completes on blur', () => {
+      component.stringDate = '01/06/2026';
+      (component as any)._checkErrors();
+      expect(component.error).toBe('');
+    });
+
+    it('should keep the calendar open until the end date is chosen', () => {
+      const toggle = jest.spyOn(component, 'toggleCalendar');
+      const emitted = jest.spyOn(component.valueChanged, 'emit');
+      component.writeValue([new Date(2026, 5, 1), null] as unknown as Date[]);
+      component.onSelectCalendarDate(new Date(2026, 5, 1));
+      expect(toggle).not.toHaveBeenCalled();
+      expect(emitted).not.toHaveBeenCalled();
+    });
+
+    it('should close the calendar and emit once the range is complete', () => {
+      const toggle = jest.spyOn(component, 'toggleCalendar');
+      const emitted = jest.spyOn(component.valueChanged, 'emit');
+      const range = [new Date(2026, 5, 1), new Date(2026, 5, 15)];
+      component.writeValue(range);
+      component.onSelectCalendarDate(new Date(2026, 5, 15));
+      expect(toggle).toHaveBeenCalledWith(false);
+      expect(emitted).toHaveBeenCalledWith(range);
+    });
+
+    it('should clear the range when the calendar is cleared', () => {
+      component.writeValue([new Date(2026, 5, 1), new Date(2026, 5, 15)]);
+      component.onSelectCalendarDate(null);
+      expect(component.value).toBeNull();
+      expect(component.stringDate).toBe('');
     });
   });
 
@@ -1664,5 +1779,179 @@ describe('Date picker cells: aria-disabled', () => {
         y === selected ? null : 'true'
       );
     });
+  });
+});
+
+// CpsDatepickerComponent.onSelectCalendarDate relies on the model already holding
+// the clicked date when the calendar's onSelect fires
+@Component({
+  imports: [DatePickerModule, FormsModule],
+  template: `<p-datepicker
+    [inline]="true"
+    selectionMode="range"
+    [(ngModel)]="value"
+    (onSelect)="valuesOnSelect.push(value)" />`
+})
+class InlineRangePickerHostComponent {
+  value: (Date | null)[] | null = null;
+  valuesOnSelect: ((Date | null)[] | null)[] = [];
+}
+
+describe('Date picker range selection order', () => {
+  it('should update the model before onSelect fires for each click', async () => {
+    await TestBed.configureTestingModule({
+      imports: [InlineRangePickerHostComponent, NoopAnimationsModule]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(InlineRangePickerHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const days = () =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll(
+          'span[data-date]:not(.p-disabled)'
+        )
+      ) as HTMLElement[];
+    const day = (n: number) =>
+      days().find((d) => d.textContent?.trim() === String(n))!;
+
+    day(10).click();
+    fixture.detectChanges();
+    day(15).click();
+    fixture.detectChanges();
+
+    const [first, second] = fixture.componentInstance.valuesOnSelect;
+    expect(first?.[0]?.getDate()).toBe(10);
+    expect(first?.[1]).toBeNull();
+    expect(second?.[0]?.getDate()).toBe(10);
+    expect(second?.[1]?.getDate()).toBe(15);
+  });
+});
+
+@Component({
+  imports: [CpsDatepickerComponent, ReactiveFormsModule],
+  template: `<cps-datepicker
+    [formControl]="control"
+    selectionMode="range"
+    dateFormat="DD/MM/YYYY"
+    ariaLabel="Range"
+    [minDate]="minDate" />`
+})
+class RangeFormHostComponent {
+  @ViewChild(CpsDatepickerComponent) datepicker!: CpsDatepickerComponent;
+  control = new FormControl<CpsDatepickerValue>(null);
+  minDate: Date | undefined;
+}
+
+describe('Date picker range selection through the calendar', () => {
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 80));
+
+  beforeEach(() => {
+    jest.spyOn(DomHandler, 'isTouchDevice').mockReturnValue(false);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  async function openCalendar(minDate?: Date) {
+    await TestBed.configureTestingModule({
+      imports: [RangeFormHostComponent, NoopAnimationsModule]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(RangeFormHostComponent);
+    fixture.componentInstance.minDate = minDate;
+    fixture.detectChanges();
+    const { datepicker, control } = fixture.componentInstance;
+    datepicker.toggleCalendar(true);
+    fixture.detectChanges();
+    await settle();
+    fixture.detectChanges();
+
+    const clickDay = (day: number) => {
+      const cell = (
+        Array.from(
+          document.querySelectorAll('span[data-date]:not(.p-disabled)')
+        ) as HTMLElement[]
+      ).find((el) => el.textContent?.trim() === String(day));
+      cell!.click();
+      fixture.detectChanges();
+    };
+    return { fixture, datepicker, control, clickDay };
+  }
+
+  it('should not pass an incomplete range with a null end date to the form control', async () => {
+    const { control, clickDay } = await openCalendar();
+
+    clickDay(10);
+
+    const value = control.value as (Date | null)[] | null;
+    expect(value?.some((date) => date === null) ?? false).toBe(false);
+  });
+
+  it('should complete a start-only range on the first day of a minDate that has a time of day', async () => {
+    const now = new Date();
+    const noonOnFirstOfMonth = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      1,
+      12
+    );
+    const { fixture, datepicker, control, clickDay } =
+      await openCalendar(noonOnFirstOfMonth);
+
+    clickDay(1);
+    datepicker.onInputEnterClicked();
+    fixture.detectChanges();
+    await settle();
+
+    expect(control.value).not.toBeNull();
+    const [start, end] = control.value as Date[];
+    expect(start.getDate()).toBe(1);
+    expect(end.getDate()).toBe(1);
+  });
+
+  it('should complete a start-only range to a single day when the calendar is closed with toggleCalendar(false)', async () => {
+    const { fixture, datepicker, control, clickDay } = await openCalendar();
+
+    clickDay(10);
+    datepicker.toggleCalendar(false);
+    fixture.detectChanges();
+    await settle();
+
+    const [start, end] = control.value as Date[];
+    expect(start.getDate()).toBe(10);
+    expect(end).toEqual(start);
+  });
+
+  it('should show the picked start date in the input while the form value keeps the previous range', async () => {
+    const { fixture, datepicker, control, clickDay } = await openCalendar();
+    const year = new Date().getFullYear();
+    control.setValue([new Date(year, 5, 1), new Date(year, 5, 16)]);
+    fixture.detectChanges();
+
+    clickDay(10);
+
+    const month = String(new Date().getMonth() + 1).padStart(2, '0');
+    expect(datepicker.stringDate).toBe(
+      `10/${month}/${new Date().getFullYear()}`
+    );
+    expect((control.value as Date[])[1].getDate()).toBe(16);
+  });
+
+  it('should replace the previous range with a one-day range when the calendar is closed after picking a new start', async () => {
+    const { fixture, datepicker, control, clickDay } = await openCalendar();
+    const year = new Date().getFullYear();
+    control.setValue([new Date(year, 5, 1), new Date(year, 5, 16)]);
+    fixture.detectChanges();
+
+    clickDay(10);
+    datepicker.onInputEnterClicked();
+    fixture.detectChanges();
+    await settle();
+
+    const [start, end] = control.value as Date[];
+    expect(start.getDate()).toBe(10);
+    expect(end).toEqual(start);
   });
 });

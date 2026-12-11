@@ -46,6 +46,20 @@ export type CpsDatepickerDateFormat =
   'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY/MM/DD';
 
 /**
+ * CpsDatepickerSelectionMode defines whether a single date or a date range is selected.
+ * @group Types
+ */
+export type CpsDatepickerSelectionMode = 'single' | 'range';
+
+/**
+ * CpsDatepickerValue is a Date in 'single' mode and a [start, end] array in 'range' mode.
+ * @group Types
+ */
+export type CpsDatepickerValue = Date | Date[] | null;
+
+const RANGE_SEPARATOR = ' - ';
+
+/**
  * CpsDatepickerComponent is an input component to provide date input.
  * @group Components
  */
@@ -94,6 +108,13 @@ export class CpsDatepickerComponent
    * @group Props
    */
   @Input() dateFormat: CpsDatepickerDateFormat = 'DD/MM/YYYY';
+
+  /**
+   * Selection mode, it can be 'single' or 'range'. In 'range' mode the value is a [start, end] array;
+   * a range with only a start date is completed to a single-day range when the calendar closes.
+   * @group Props
+   */
+  @Input() selectionMode: CpsDatepickerSelectionMode = 'single';
 
   /**
    * Placeholder text. Defaults to the configured dateFormat.
@@ -190,22 +211,24 @@ export class CpsDatepickerComponent
    * @default null
    * @group Props
    */
-  @Input() set value(value: Date | null) {
+  @Input() set value(value: CpsDatepickerValue) {
     this._value = value;
-    this.stringDate = this._dateToString(value);
+    this.stringDate = this._valueToString(value);
+    if (this._isStartOnlyRange(value)) return;
+    this._committedValue = value;
     this.onChange(value);
   }
 
-  get value(): Date | null {
+  get value(): CpsDatepickerValue {
     return this._value;
   }
 
   /**
    * Callback to invoke on value change.
-   * @param {Date | null} value - value change.
+   * @param {CpsDatepickerValue} value - value change.
    * @group Emits
    */
-  @Output() valueChanged = new EventEmitter<Date | null>();
+  @Output() valueChanged = new EventEmitter<CpsDatepickerValue>();
 
   @ViewChild('datepickerInput')
   datepickerInput!: CpsInputComponent;
@@ -223,8 +246,15 @@ export class CpsDatepickerComponent
   error = '';
   cvtWidth = '';
 
+  get defaultPlaceholder(): string {
+    return this.selectionMode === 'range'
+      ? `${this.dateFormat}${RANGE_SEPARATOR}${this.dateFormat}`
+      : this.dateFormat;
+  }
+
   private _statusChangesSubscription?: Subscription;
-  private _value: Date | null = null;
+  private _value: CpsDatepickerValue = null;
+  private _committedValue: CpsDatepickerValue = null;
   private _focusCalendarOnOpen = false;
   private _suppressNextContentClick = false;
   private _captureKeydown = (e: KeyboardEvent) => this._onCaptureKeydown(e);
@@ -258,7 +288,7 @@ export class CpsDatepickerComponent
     }
 
     if (changes.dateFormat && !changes.dateFormat.isFirstChange()) {
-      this.stringDate = this._dateToString(this._value);
+      this.stringDate = this._valueToString(this._value);
     }
 
     logMissingAriaLabelError(
@@ -388,26 +418,52 @@ export class CpsDatepickerComponent
       this._updateValue(null);
       return;
     }
-    const dt = this._stringToDate(val);
+    const dt = this._stringToValue(val);
     if (dt) this._updateValue(dt);
   }
 
-  writeValue(value: Date | null) {
+  writeValue(value: CpsDatepickerValue) {
     this.value = value;
   }
 
-  private _updateValue(value: Date | null) {
+  private _updateValue(value: CpsDatepickerValue) {
     if (this.value === value) return;
     this.writeValue(value);
     this.onChange(value);
     this.valueChanged.emit(value);
   }
 
+  // The calendar reports [start, null] after the first click of a range. The input
+  // shows it, but the form value only changes once the range is complete.
+  private _isStartOnlyRange(value: CpsDatepickerValue): value is Date[] {
+    return Array.isArray(value) && !!value[0] && !value[1];
+  }
+
+  get rangeStatus(): string {
+    return this._isStartOnlyRange(this._value)
+      ? `Start date ${this._dateToString(this._value[0])} selected. Select an end date.`
+      : '';
+  }
+
+  private _cancelStartOnlyRange() {
+    if (!this._isStartOnlyRange(this._value)) return;
+    this._value = this._committedValue;
+    this.stringDate = this._valueToString(this._value);
+  }
+
+  private _completeStartOnlyRange() {
+    if (this._isStartOnlyRange(this._value)) {
+      this._updateValue([this._value[0], this._value[0]]);
+    }
+  }
+
   private _updateValueFromInputString() {
-    if (!this.stringDate) {
+    if (this._isStartOnlyRange(this._value)) {
+      this._completeStartOnlyRange();
+    } else if (!this.stringDate) {
       this._updateValue(null);
     } else {
-      this._updateValue(this._stringToDate(this.stringDate));
+      this._updateValue(this._stringToValue(this.stringDate, true));
     }
   }
 
@@ -453,8 +509,10 @@ export class CpsDatepickerComponent
     minDate?: Date,
     maxDate?: Date
   ): boolean {
-    if (minDate && date.getTime() < minDate.getTime()) return false;
-    if (maxDate && date.getTime() > maxDate.getTime()) return false;
+    const startOfDay = (d: Date) =>
+      new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    if (minDate && date.getTime() < startOfDay(minDate)) return false;
+    if (maxDate && date.getTime() > startOfDay(maxDate)) return false;
     return true;
   }
 
@@ -482,8 +540,37 @@ export class CpsDatepickerComponent
     return this._checkDateInRange(dt, this.minDate, this.maxDate) ? dt : null;
   }
 
+  private _valueToString(value: CpsDatepickerValue): string {
+    const dates = Array.isArray(value) ? value : [value];
+    return dates
+      .filter((d): d is Date => !!d)
+      .map((d) => this._dateToString(d))
+      .join(RANGE_SEPARATOR);
+  }
+
+  // In range mode a lone date is only accepted when completeSingleDate is set,
+  // so that typing the start date is not turned into a range before the end date.
+  private _stringToValue(
+    dateString: string,
+    completeSingleDate = false
+  ): CpsDatepickerValue {
+    if (this.selectionMode !== 'range') return this._stringToDate(dateString);
+
+    const dates = dateString
+      .split(RANGE_SEPARATOR)
+      .map((part) => this._stringToDate(part.trim()));
+    if (dates.some((d) => !d)) return null;
+    if (dates.length === 1) {
+      return completeSingleDate ? [dates[0]!, dates[0]!] : null;
+    }
+    if (dates.length === 2 && dates[0]!.getTime() <= dates[1]!.getTime()) {
+      return dates as Date[];
+    }
+    return null;
+  }
+
   private _checkErrors() {
-    if (this.stringDate && !this._stringToDate(this.stringDate)) {
+    if (this.stringDate && !this._stringToValue(this.stringDate, true)) {
       this.error = 'Date is invalid';
       return;
     }
@@ -510,6 +597,14 @@ export class CpsDatepickerComponent
   }
 
   onSelectCalendarDate(dateVal: Date | null) {
+    if (this.selectionMode === 'range' && dateVal) {
+      // Keep the calendar open until the end date is chosen.
+      const end = Array.isArray(this.value) ? this.value[1] : null;
+      if (!end) return;
+      this.toggleCalendar(false);
+      this.valueChanged.emit(this.value);
+      return;
+    }
     this.toggleCalendar(false);
     this.writeValue(dateVal);
     this.onChange(dateVal);
@@ -612,8 +707,9 @@ export class CpsDatepickerComponent
     // p-datepicker-day-selected class, which may not be rendered yet due to
     // PrimeNG's OnPush change detection cycle.
     let cell: HTMLElement | null = null;
-    if (this.value) {
-      const key = `${this.value.getFullYear()}-${this.value.getMonth()}-${this.value.getDate()}`;
+    const selected = Array.isArray(this.value) ? this.value[0] : this.value;
+    if (selected) {
+      const key = `${selected.getFullYear()}-${selected.getMonth()}-${selected.getDate()}`;
       cell = container.querySelector<HTMLElement>(
         `span[data-date="${key}"]:not(.p-disabled)`
       );
@@ -682,7 +778,11 @@ export class CpsDatepickerComponent
     this._removeCalendarListeners();
     this._calendarContainer = null;
     if (this.disabled || !this.isOpened) return;
-    this._updateValueFromInputString();
+    if (reason === CpsMenuHideReason.KEYDOWN_ESCAPE) {
+      this._cancelStartOnlyRange();
+    } else {
+      this._updateValueFromInputString();
+    }
     this.toggleCalendar(false, reason !== CpsMenuHideReason.CLICK_OUTSIDE);
   }
 
@@ -704,6 +804,7 @@ export class CpsDatepickerComponent
 
   toggleCalendar(show?: boolean, needFocusInput = true) {
     if (this.disabled || this.isOpened === show) return;
+    if (this.isOpened && show !== true) this._completeStartOnlyRange();
 
     const target =
       this.datepickerInput.elementRef.nativeElement.querySelector(
