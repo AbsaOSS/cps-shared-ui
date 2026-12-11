@@ -1,4 +1,8 @@
-import { SimpleChange } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  SimpleChange
+} from '@angular/core';
 import {
   ComponentFixture,
   TestBed,
@@ -6,9 +10,116 @@ import {
   tick
 } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { BaseComponent } from '../../primeng-temp/basecomponent/public_api';
+import { PaginatorModule } from '../../primeng-temp/paginator/public_api';
+import { TableModule } from '../../primeng-temp/table/public_api';
 import { CPS_LIVE_ANNOUNCER_SERVICE } from '../../services/cps-live-announcer/cps-live-announcer.service';
 import { CpsTableComponent } from './cps-table.component';
+
+@Component({
+  selector: 'cps-test-internal-controls-form',
+  imports: [ReactiveFormsModule, TableModule, PaginatorModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <form [formGroup]="form">
+      <input formControlName="consumer" />
+      <p-table
+        [value]="rows"
+        [(selection)]="selectedRows"
+        selectionMode="multiple"
+        dataKey="id">
+        <ng-template #header>
+          <tr>
+            <th><p-tableHeaderCheckbox></p-tableHeaderCheckbox></th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-row>
+          <tr>
+            <td><p-tableCheckbox [value]="row"></p-tableCheckbox></td>
+          </tr>
+        </ng-template>
+      </p-table>
+      <p-paginator
+        [rows]="1"
+        [totalRecords]="3"
+        [rowsPerPageOptions]="[1, 2]"
+        [showJumpToPageDropdown]="true"
+        [showJumpToPageInput]="true"
+        (onPageChange)="page = $event.page ?? 0"></p-paginator>
+    </form>
+  `
+})
+class InternalControlsFormHost {
+  form = new FormGroup({
+    consumer: new FormControl('preserved', { nonNullable: true })
+  });
+
+  rows = [{ id: 1 }];
+  selectedRows: { id: number }[] = [];
+  page = 0;
+}
+
+describe('vendored controls in a consumer reactive form', () => {
+  beforeEach(async () => {
+    jest
+      .spyOn(BaseComponent.prototype, 'ngOnInit')
+      .mockImplementation(() => {});
+    await TestBed.configureTestingModule({
+      imports: [InternalControlsFormHost, NoopAnimationsModule]
+    }).compileComponents();
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  async function renderHost() {
+    const fixture = TestBed.createComponent(InternalControlsFormHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  it('keeps internal controls out of the parent form without NG01354', async () => {
+    const warning = jest.spyOn(console, 'warn');
+    const fixture = await renderHost();
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelectorAll('p-select')).toHaveLength(2);
+    expect(element.querySelector('p-inputnumber')).not.toBeNull();
+    expect(
+      element.querySelector('tbody input[type="checkbox"]')
+    ).not.toBeNull();
+    expect(fixture.componentInstance.form.getRawValue()).toEqual({
+      consumer: 'preserved'
+    });
+    const warnings = warning.mock.calls.flat().map(String).join(' ');
+    expect(warnings).not.toContain('NG01354');
+  });
+
+  it('preserves row selection and pagination without changing the parent form', async () => {
+    const warning = jest.spyOn(console, 'warn');
+    const fixture = await renderHost();
+    const element: HTMLElement = fixture.nativeElement;
+
+    element
+      .querySelector<HTMLInputElement>('tbody input[type="checkbox"]')!
+      .click();
+    element.querySelector<HTMLButtonElement>('.p-paginator-next')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.selectedRows).toEqual(
+      fixture.componentInstance.rows
+    );
+    expect(fixture.componentInstance.page).toBe(1);
+    expect(fixture.componentInstance.form.getRawValue()).toEqual({
+      consumer: 'preserved'
+    });
+    const warnings = warning.mock.calls.flat().map(String).join(' ');
+    expect(warnings).not.toContain('NG01354');
+  });
+});
 
 describe('CpsTableComponent', () => {
   let fixture: ComponentFixture<CpsTableComponent>;

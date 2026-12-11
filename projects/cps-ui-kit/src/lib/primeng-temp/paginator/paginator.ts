@@ -4,7 +4,8 @@
  * Original file: packages/primeng/src/paginator/paginator.ts
  * Modified: import paths rewritten to resolve locally; // @ts-nocheck added because this
  * repository's TypeScript config is stricter than PrimeNG's own (strict, noImplicitOverride,
- * noUnusedLocals/Parameters, etc.). No runtime logic was changed. See ../NOTICE.md.
+ * noUnusedLocals/Parameters, etc.). Internal ngModel bindings were marked standalone
+ * to avoid consumer-form registration. See ../NOTICE.md, modification 9.
  * Original license: MIT, Copyright (c) 2016-2026 PrimeTek.
  */
 import { CommonModule } from '@angular/common';
@@ -89,6 +90,7 @@ const PAGINATOR_INSTANCE = new InjectionToken<Paginator>('PAGINATOR_INSTANCE');
         <p-select
             [options]="pageItems"
             [ngModel]="getPage()"
+            [ngModelOptions]="{ standalone: true }"
             *ngIf="showJumpToPageDropdown"
             [disabled]="empty()"
             [attr.aria-label]="getAriaLabel('jumpToPageDropdownLabel')"
@@ -121,10 +123,11 @@ const PAGINATOR_INSTANCE = new InjectionToken<Paginator>('PAGINATOR_INSTANCE');
                 <ng-template *ngTemplateOutlet="lastPageLinkIconTemplate || _lastPageLinkIconTemplate"></ng-template>
             </span>
         </button>
-        <p-inputnumber [pt]="ptm('pcJumpToPageInput')" *ngIf="showJumpToPageInput" [ngModel]="currentPage()" [class]="cx('pcJumpToPageInput')" [disabled]="empty()" (ngModelChange)="changePage($event - 1)" [unstyled]="unstyled()"></p-inputnumber>
+        <p-inputnumber [pt]="ptm('pcJumpToPageInput')" *ngIf="showJumpToPageInput" [ngModel]="currentPage()" [ngModelOptions]="{ standalone: true }" [class]="cx('pcJumpToPageInput')" [disabled]="empty()" (ngModelChange)="changePage($event - 1)" [unstyled]="unstyled()"></p-inputnumber>
         <p-select
             [options]="rowsPerPageItems"
             [(ngModel)]="rows"
+            [ngModelOptions]="{ standalone: true }"
             *ngIf="rowsPerPageOptions"
             [styleClass]="cx('pcRowPerPageDropdown')"
             [disabled]="empty()"

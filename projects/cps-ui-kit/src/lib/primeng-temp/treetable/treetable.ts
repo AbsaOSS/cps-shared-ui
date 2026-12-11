@@ -4,7 +4,8 @@
  * Original file: packages/primeng/src/treetable/treetable.ts
  * Modified: import paths rewritten to resolve locally; // @ts-nocheck added because this
  * repository's TypeScript config is stricter than PrimeNG's own (strict, noImplicitOverride,
- * noUnusedLocals/Parameters, etc.). No runtime logic was changed. See ../NOTICE.md.
+ * noUnusedLocals/Parameters, etc.). Internal ngModel bindings were marked standalone
+ * to avoid consumer-form registration. See ../NOTICE.md, modification 9.
  * Original license: MIT, Copyright (c) 2016-2026 PrimeTek.
  */
 import { CommonModule, isPlatformBrowser } from '@angular/common';
@@ -3337,7 +3338,7 @@ export class TTContextMenuRow extends BaseComponent {
     selector: 'p-treeTableCheckbox, p-treetable-checkbox, p-tree-table-checkbox',
     standalone: false,
     template: `
-        <p-checkbox [ngModel]="checked" [pt]="ptm('pcRowCheckbox')" (onChange)="onClick($any($event))" [binary]="true" [disabled]="$any(disabled)" [indeterminate]="partialChecked" [styleClass]="cx('pcNodeCheckbox')" [tabIndex]="-1" [unstyled]="unstyled()">
+        <p-checkbox [ngModel]="checked" [ngModelOptions]="{ standalone: true }" [pt]="ptm('pcRowCheckbox')" (onChange)="onClick($any($event))" [binary]="true" [disabled]="$any(disabled)" [indeterminate]="partialChecked" [styleClass]="cx('pcNodeCheckbox')" [tabIndex]="-1" [unstyled]="unstyled()">
             <ng-container *ngIf="tt.checkboxIconTemplate || tt._checkboxIconTemplate">
                 <ng-template pTemplate="icon">
                     <ng-template *ngTemplateOutlet="tt.checkboxIconTemplate || tt._checkboxIconTemplate; context: { $implicit: checked, partialSelected: partialChecked }"></ng-template>
@@ -3433,7 +3434,7 @@ export class TTCheckbox extends BaseComponent {
     selector: 'p-treeTableHeaderCheckbox',
     standalone: false,
     template: `
-        <p-checkbox [ngModel]="checked" [pt]="ptm('pcHeaderCheckbox')" (onChange)="onClick($any($event))" [binary]="true" [disabled]="!tt.value || tt.value.length === 0" [unstyled]="unstyled()">
+        <p-checkbox [ngModel]="checked" [ngModelOptions]="{ standalone: true }" [pt]="ptm('pcHeaderCheckbox')" (onChange)="onClick($any($event))" [binary]="true" [disabled]="!tt.value || tt.value.length === 0" [unstyled]="unstyled()">
             <ng-container *ngIf="tt.headerCheckboxIconTemplate || tt._headerCheckboxIconTemplate">
                 <ng-template pTemplate="icon">
                     <ng-template *ngTemplateOutlet="tt.headerCheckboxIconTemplate || tt._headerCheckboxIconTemplate; context: { $implicit: checked }"></ng-template>
