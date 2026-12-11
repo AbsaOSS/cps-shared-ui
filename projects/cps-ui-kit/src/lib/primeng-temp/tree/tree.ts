@@ -131,6 +131,7 @@ const TREENODE_INSTANCE = new InjectionToken<UITreeNode>('TREENODE_INSTANCE');
 
                     <p-checkbox
                         [ngModel]="isSelected()"
+                        [ngModelOptions]="{ standalone: true }"
                         [styleClass]="cx('nodeCheckbox')"
                         [binary]="true"
                         [indeterminate]="node.partialSelected"

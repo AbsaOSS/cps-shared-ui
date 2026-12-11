@@ -89,6 +89,7 @@ const PAGINATOR_INSTANCE = new InjectionToken<Paginator>('PAGINATOR_INSTANCE');
         <p-select
             [options]="pageItems"
             [ngModel]="getPage()"
+            [ngModelOptions]="{ standalone: true }"
             *ngIf="showJumpToPageDropdown"
             [disabled]="empty()"
             [attr.aria-label]="getAriaLabel('jumpToPageDropdownLabel')"
@@ -121,10 +122,11 @@ const PAGINATOR_INSTANCE = new InjectionToken<Paginator>('PAGINATOR_INSTANCE');
                 <ng-template *ngTemplateOutlet="lastPageLinkIconTemplate || _lastPageLinkIconTemplate"></ng-template>
             </span>
         </button>
-        <p-inputnumber [pt]="ptm('pcJumpToPageInput')" *ngIf="showJumpToPageInput" [ngModel]="currentPage()" [class]="cx('pcJumpToPageInput')" [disabled]="empty()" (ngModelChange)="changePage($event - 1)" [unstyled]="unstyled()"></p-inputnumber>
+        <p-inputnumber [pt]="ptm('pcJumpToPageInput')" *ngIf="showJumpToPageInput" [ngModel]="currentPage()" [ngModelOptions]="{ standalone: true }" [class]="cx('pcJumpToPageInput')" [disabled]="empty()" (ngModelChange)="changePage($event - 1)" [unstyled]="unstyled()"></p-inputnumber>
         <p-select
             [options]="rowsPerPageItems"
             [(ngModel)]="rows"
+            [ngModelOptions]="{ standalone: true }"
             *ngIf="rowsPerPageOptions"
             [styleClass]="cx('pcRowPerPageDropdown')"
             [disabled]="empty()"
