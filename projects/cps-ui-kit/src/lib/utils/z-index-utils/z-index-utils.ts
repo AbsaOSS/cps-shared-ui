@@ -16,8 +16,10 @@ export type CpsZIndexLayer = 'modal' | 'overlay' | 'tooltip';
  * Before registering an already registered element again, call clearCpsZIndex
  * on it; otherwise its previous registry entry remains after dismissal.
  *
- * cps-ui-kit's own overlays - dialogs, notifications, drawers, menus and
- * tooltips - all register here. An application that renders an overlay of its
+ * cps-ui-kit's own registry-backed overlays - dialogs, notifications, drawers
+ * and menus - register here. The public cpsTooltip directive does not
+ * register its popup; it only reads the registry, and its stylesheet fixes
+ * its z-index at 2000, so it does not stack through these helpers. An application that renders an overlay of its
  * own (a third-party offcanvas, a custom panel) should register it through
  * these helpers rather than keep a second registry, otherwise the two cannot
  * stack against each other and a later overlay can end up underneath an
