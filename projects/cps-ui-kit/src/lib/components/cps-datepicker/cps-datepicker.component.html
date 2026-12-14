@@ -15,7 +15,7 @@
     [ariaControls]="isOpened ? calendarId : null"
     prefixIcon="datepicker"
     prefixIconAriaLabel="Open calendar"
-    [placeholder]="placeholder || dateFormat"
+    [placeholder]="placeholder || defaultPlaceholder"
     (prefixIconClicked)="onClickCalendarIcon()"
     [prefixIconClickable]="true"
     (focused)="onInputFocus()"
@@ -35,6 +35,13 @@
     [persistentClear]="persistentClear"
     [appearance]="appearance"
     [error]="error"></cps-input>
+  <div
+    class="cps-sr-only"
+    data-testid="cps-datepicker-status"
+    aria-live="polite"
+    aria-atomic="true">
+    {{ rangeStatus }}
+  </div>
   <cps-menu
     #calendarMenu
     [withArrow]="false"
@@ -55,6 +62,7 @@
         [(ngModel)]="value"
         [ngModelOptions]="{ standalone: true }"
         [inline]="true"
+        [selectionMode]="selectionMode"
         [showIcon]="true"
         [showButtonBar]="showTodayButton"
         (onSelect)="onSelectCalendarDate($event)"

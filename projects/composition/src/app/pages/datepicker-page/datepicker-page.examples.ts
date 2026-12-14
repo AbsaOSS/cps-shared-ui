@@ -121,6 +121,23 @@ maxDate = new Date(2025, 11, 31);`
 syncVal = null;`
     },
 
+    dateRange: {
+      html: `
+<div class="sync-val-example">
+  <cps-datepicker
+    label="Date range"
+    hint="Pick the start and the end date, a single date is a one-day range"
+    selectionMode="range"
+    [clearable]="true"
+    [(ngModel)]="rangeVal"
+    [ngModelOptions]="{ standalone: true }">
+  </cps-datepicker>
+  <div class="sync-val">{{ rangeVal | json }}</div>
+</div>`,
+      ts: `
+rangeVal: Date[] | null = null;`
+    },
+
     underlinedDatepicker: {
       html: `
 <cps-datepicker
