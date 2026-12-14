@@ -1,5 +1,12 @@
 # Changelog
 
+## [22.6.0](https://github.com/AbsaOSS/cps-shared-ui/compare/v22.5.0...v22.6.0) (2026-12-14)
+
+
+### Features
+
+* **cps-datepicker:** add range selection mode and update related typ… ([#962](https://github.com/AbsaOSS/cps-shared-ui/issues/962)) ([7a685c1](https://github.com/AbsaOSS/cps-shared-ui/commit/7a685c1d9d2c0215075dec44160b7b4be927827c))
+
 ## [22.5.0](https://github.com/AbsaOSS/cps-shared-ui/compare/v22.4.0...v22.5.0) (2026-12-09)
 
 
