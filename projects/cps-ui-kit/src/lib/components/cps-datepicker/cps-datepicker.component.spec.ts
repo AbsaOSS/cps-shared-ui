@@ -1874,6 +1874,8 @@ describe('Date picker range selection through the calendar', () => {
           document.querySelectorAll('span[data-date]:not(.p-disabled)')
         ) as HTMLElement[]
       ).find((el) => el.textContent?.trim() === String(day));
+      cell!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      cell!.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
       cell!.click();
       fixture.detectChanges();
     };
@@ -1916,6 +1918,19 @@ describe('Date picker range selection through the calendar', () => {
 
     clickDay(10);
     datepicker.toggleCalendar(false);
+    fixture.detectChanges();
+    await settle();
+
+    const [start, end] = control.value as Date[];
+    expect(start.getDate()).toBe(10);
+    expect(end).toEqual(start);
+  });
+
+  it('should complete a start-only range to a single day when the mouse is pressed outside the calendar', async () => {
+    const { fixture, control, clickDay } = await openCalendar();
+
+    clickDay(10);
+    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     fixture.detectChanges();
     await settle();
 
