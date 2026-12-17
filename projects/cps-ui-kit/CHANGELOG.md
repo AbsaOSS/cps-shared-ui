@@ -1,5 +1,14 @@
 # Changelog
 
+## [21.34.1](https://github.com/AbsaOSS/cps-shared-ui/compare/v21.34.0...v21.34.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* backport changes from v22.6.1 ([#982](https://github.com/AbsaOSS/cps-shared-ui/issues/982)) ([6d90431](https://github.com/AbsaOSS/cps-shared-ui/commit/6d90431926df916e5bc7cd0eb2e6d860e0cfb327))
+* **cps-menu:** improve selfClick detection for overlay interactions ([6d90431](https://github.com/AbsaOSS/cps-shared-ui/commit/6d90431926df916e5bc7cd0eb2e6d860e0cfb327))
+* name the column visibility list and return focus on Esc ([6d90431](https://github.com/AbsaOSS/cps-shared-ui/commit/6d90431926df916e5bc7cd0eb2e6d860e0cfb327))
+
 ## [21.34.0](https://github.com/AbsaOSS/cps-shared-ui/compare/v21.33.0...v21.34.0) (2026-12-09)
 
 
