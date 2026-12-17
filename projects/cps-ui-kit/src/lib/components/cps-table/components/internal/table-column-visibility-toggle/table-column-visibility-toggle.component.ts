@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   computed,
+  inject,
   input,
   output,
   signal,
@@ -13,6 +14,7 @@ import { isEqual } from 'lodash-es';
 import { CpsMenuComponent } from '../../../../cps-menu/cps-menu.component';
 import { CpsButtonComponent } from '../../../../cps-button/cps-button.component';
 import { generateUniqueId } from '../../../../../utils/internal/accessibility-utils/accessibility-utils';
+import { CPS_FOCUS_SERVICE } from '../../../../../services/cps-focus/cps-focus.service';
 
 /**
  * TableColumnVisibilityToggleComponent is an internal component that renders
@@ -34,6 +36,12 @@ export class TableColumnVisibilityToggleComponent {
 
   private _menu = viewChild.required<CpsMenuComponent>('menu');
   private _listbox = viewChild.required<ElementRef<HTMLElement>>('listbox');
+  private _toggleBtn = viewChild.required<
+    CpsButtonComponent,
+    ElementRef<HTMLElement>
+  >('toggleBtn', { read: ElementRef });
+
+  private readonly _cpsFocusService = inject(CPS_FOCUS_SERVICE);
 
   isMenuOpen = signal(false);
   highlightedIndex = signal(-1);
@@ -91,6 +99,8 @@ export class TableColumnVisibilityToggleComponent {
         // Esc handled itself, keep notifications below open
         event.preventDefault();
         this._menu().hide();
+        // The menu's own Esc handler, which returns focus, now skips this Esc
+        this._focusToggleButton();
         break;
     }
   }
@@ -122,6 +132,19 @@ export class TableColumnVisibilityToggleComponent {
       });
     }
     this.selectedColumnsChange.emit(res);
+  }
+
+  private _focusToggleButton(): void {
+    const button = this._toggleBtn().nativeElement.querySelector('button');
+    if (!button) return;
+    if (this._cpsFocusService) {
+      this._cpsFocusService.focusElement(
+        button,
+        this._cpsFocusService.isKeyboard()
+      );
+    } else {
+      button.focus();
+    }
   }
 
   private _scrollIntoView(): void {

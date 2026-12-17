@@ -509,6 +509,30 @@ test.describe('cps-tree-table', () => {
       await expect(listbox).toBeVisible();
       await expect(listbox.getByRole('option')).toHaveCount(6);
     });
+
+    test('the list is named and Esc returns focus to the toggle button (Tree table 2)', async ({
+      page
+    }) => {
+      await page
+        .getByRole('tab', { name: 'Tree table 2', exact: true })
+        .click();
+      const wrapper = example(page, 'treetable-2-virtual-default-render');
+      const toggleBtn = wrapper
+        .getByTestId('cps-table-coltoggle-btn')
+        .getByRole('button');
+
+      await toggleBtn.focus();
+      await page.keyboard.press('Enter');
+      const listbox = page.getByRole('listbox', { name: 'Visible columns' });
+      await expect(listbox).toBeFocused();
+
+      await page.keyboard.press('Escape');
+      await expect(listbox).toBeHidden();
+      await expect(toggleBtn).toBeFocused();
+      expect(
+        await toggleBtn.evaluate((el) => el.matches(':focus-visible'))
+      ).toBe(true);
+    });
   });
 
   test.describe('Real borderless, no-row-hover styling (Tree table 6)', () => {
