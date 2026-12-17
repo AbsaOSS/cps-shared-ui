@@ -71,8 +71,8 @@ Per the MIT license's own terms and Apache-2.0 §4(b) of this repository's own l
 every file in this directory carries a header comment identifying its original upstream
 path and noting it was modified. Modifications 1–7 below don't change runtime behavior —
 they are type-checking or module-resolution adjustments needed to compile unmodified
-upstream logic under this repository's stricter tooling. Modification 8 is the only
-runtime change, an accessibility fix:
+upstream logic under this repository's stricter tooling. Modifications 8 and 9 are the
+runtime changes: an accessibility fix and a form-registration fix:
 
 1. **Import paths rewritten.** Every `primeng/<module>` import specifier is a relative
    path pointing at the corresponding vendored file (there is no `primeng` npm package
@@ -134,6 +134,24 @@ runtime change, an accessibility fix:
    visible text, because the selected one contains a hidden live region repeating it,
    which would otherwise double its accessible name ("Mar Mar"). Selection and keyboard
    logic are unchanged.
+
+9. **`ngModelOptions` marking internal `ngModel` bindings standalone**, in
+   `table/table.ts` (8 sites), `paginator/paginator.ts` (3), `treetable/treetable.ts` (2),
+   `tree/tree.ts` (1) and `selectbutton/selectbutton.ts` (1). Each of these drives a
+   control that belongs to the component itself — a table's row and header selection
+   checkboxes and radio button, its filter operator, match-mode and value inputs, the
+   paginator's jump-to-page and rows-per-page controls, a tree node's checkbox, and a
+   select button's toggle. None of them is part of the consumer's form, but `NgModel`
+   registers with whatever `ControlContainer` it can reach, so rendering any of these
+   components inside a `[formGroup]` made them try to join that form. Angular 22 reports
+   that as NG01354 ("ngModel on a form control inside a child component cannot register
+   with the FormGroupDirective"). Marking these internal controls standalone explicitly
+   opts them out of consumer form registration. Three of the sites do bind `[name]`,
+   which `NgModel` reads as the name to register under — that binding is still forwarded
+   to the component's own `name` input, and from there to the native input, so DOM-level radio
+   grouping and accessible naming are unchanged. `cps-ui-kit`'s own templates already
+   mark every one of their `ngModel` bindings standalone; this brings the vendored
+   components in line with them.
 
 No other changes were made. Component logic, styles, and public APIs are otherwise
 unmodified from PrimeNG 21.1.9.
