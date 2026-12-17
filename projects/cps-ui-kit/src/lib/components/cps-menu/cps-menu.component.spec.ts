@@ -1118,7 +1118,7 @@ describe('CpsMenuComponent', () => {
       expect(component.overlaySubscription.unsubscribe).toHaveBeenCalled();
     });
 
-    it('should set selfClick when overlay is clicked inside the container', () => {
+    it('should set selfClick when overlay is pressed inside the container', () => {
       const containerEl = document.createElement('div');
       const innerTarget = document.createElement('span');
       containerEl.appendChild(innerTarget);
@@ -1129,9 +1129,34 @@ describe('CpsMenuComponent', () => {
 
       component.selfClick = false;
       (component.overlayService as any).clickSource.next({
+        originalEvent: new MouseEvent('mousedown'),
         target: innerTarget
       });
       expect(component.selfClick).toBe(true);
+    });
+
+    it('should hide on the next outside mousedown after a click inside the container', () => {
+      jest.mocked(component.bindDocumentClickListener).mockRestore();
+      const containerEl = document.createElement('div');
+      const innerTarget = document.createElement('span');
+      containerEl.appendChild(innerTarget);
+      component.onAnimationStart({
+        toState: 'open',
+        element: containerEl
+      } as unknown as import('@angular/animations').AnimationEvent);
+      component.bindDocumentClickListener();
+      jest.spyOn(component, 'hide');
+
+      (component.overlayService as any).clickSource.next({
+        originalEvent: new MouseEvent('click'),
+        target: innerTarget
+      });
+      document.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+
+      expect(component.hide).toHaveBeenCalledWith(
+        CpsMenuHideReason.CLICK_OUTSIDE
+      );
+      component.unbindDocumentClickListener();
     });
 
     it('should skip z-index clearing when autoZIndex is false on close', () => {
