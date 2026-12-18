@@ -9,6 +9,8 @@
     "CpsDatepickerComponent": "datepicker",
     "CpsDatepickerAppearanceType": "datepicker",
     "CpsDatepickerDateFormat": "datepicker",
+    "CpsDatepickerSelectionMode": "datepicker",
+    "CpsDatepickerValue": "datepicker",
     "CpsDividerComponent": "divider",
     "CpsDividerType": "divider",
     "CpsDrawerComponent": "drawer",

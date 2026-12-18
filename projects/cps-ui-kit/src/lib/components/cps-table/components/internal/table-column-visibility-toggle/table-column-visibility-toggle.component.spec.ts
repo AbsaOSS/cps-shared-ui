@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TableColumnVisibilityToggleComponent } from './table-column-visibility-toggle.component';
+import { CpsFocusService } from '../../../../../services/cps-focus/cps-focus.service';
 
 const COLUMNS = [
   { header: 'Name', field: 'name' },
@@ -113,6 +114,11 @@ describe('TableColumnVisibilityToggleComponent', () => {
 
     it('should render the listbox container in document.body', () => {
       expect(document.body.querySelector('[role="listbox"]')).toBeTruthy();
+    });
+
+    it('should give the listbox an accessible name', () => {
+      const listbox = document.body.querySelector('[role="listbox"]');
+      expect(listbox?.getAttribute('aria-label')).toBe('Visible columns');
     });
 
     it('should render "Show all columns" option first', () => {
@@ -364,6 +370,44 @@ describe('TableColumnVisibilityToggleComponent', () => {
       });
       component.onKeydown(event);
       expect(event.defaultPrevented).toBe(true);
+    });
+
+    describe('focus return', () => {
+      let focusService: CpsFocusService;
+      const getToggleBtn = (): HTMLButtonElement =>
+        fixture.nativeElement.querySelector('button');
+      const getListbox = (): HTMLElement =>
+        document.body.querySelector('[role="listbox"]') as HTMLElement;
+
+      beforeEach(() => {
+        focusService = TestBed.inject(CpsFocusService);
+        getToggleBtn().click();
+        fixture.detectChanges();
+        getListbox().focus();
+      });
+
+      it('should close the menu and return focus to the toggle button with a focus ring after keyboard use', () => {
+        focusService.lastInput.set('keyboard');
+        getListbox().dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+        );
+
+        expect((component as any)._menu().isVisible()).toBe(false);
+        expect(document.activeElement).toBe(getToggleBtn());
+        expect(getToggleBtn().classList).not.toContain(
+          'suppress-focus-visible'
+        );
+      });
+
+      it('should return focus to the toggle button without a focus ring after a click', () => {
+        focusService.lastInput.set('pointer');
+        getListbox().dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+        );
+
+        expect(document.activeElement).toBe(getToggleBtn());
+        expect(getToggleBtn().classList).toContain('suppress-focus-visible');
+      });
     });
   });
 

@@ -124,6 +124,26 @@
     </app-code-example>
 
     <app-code-example
+      label="Date range"
+      [htmlCode]="examples.dateRange.html"
+      [tsCode]="examples.dateRange.ts">
+      <div class="sync-val-example">
+        <cps-datepicker
+          data-testid="date-range-datepicker"
+          label="Date range"
+          hint="Pick the start and the end date, a single date is a one-day range"
+          selectionMode="range"
+          [clearable]="true"
+          [(ngModel)]="rangeVal"
+          [ngModelOptions]="{ standalone: true }">
+        </cps-datepicker>
+        <div class="sync-val" data-testid="date-range-datepicker-value">
+          {{ rangeVal | json }}
+        </div>
+      </div>
+    </app-code-example>
+
+    <app-code-example
       label="Underlined datepicker"
       [htmlCode]="examples.underlinedDatepicker.html"
       [tsCode]="examples.underlinedDatepicker.ts">

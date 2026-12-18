@@ -689,7 +689,11 @@ export class CpsMenuComponent implements AfterViewInit, OnDestroy, OnChanges {
       }
 
       this.overlayEventListener = (e) => {
-        if (this.container && this.container.contains(e.target)) {
+        if (
+          e.originalEvent?.type === 'mousedown' &&
+          this.container &&
+          this.container.contains(e.target)
+        ) {
           this.selfClick = true;
         }
       };
