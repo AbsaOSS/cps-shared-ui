@@ -50,22 +50,6 @@ async function timeToAfterTabChanged(
   return changed.t - clickTime;
 }
 
-async function minTimeToAfterTabChanged(
-  page: Page,
-  testId: string,
-  samples = 3
-): Promise<number> {
-  let min = Infinity;
-  for (let i = 0; i < samples; i++) {
-    const delta = await timeToAfterTabChanged(page, testId, 1);
-    min = Math.min(min, delta);
-    if (i < samples - 1) {
-      await timeToAfterTabChanged(page, testId, 0);
-    }
-  }
-  return min;
-}
-
 test.describe('cps-tab-group', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/tab-group');
@@ -158,20 +142,45 @@ test.describe('cps-tab-group', () => {
     test('the fade delay before afterTabChanged shrinks under reduced motion', async ({
       page
     }) => {
-      const normalDelta = await minTimeToAfterTabChanged(
-        page,
-        'left-aligned-tabs'
-      );
-      expect(normalDelta).toBeGreaterThan(80);
-
-      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.clock.install();
       await page.goto('/tab-group');
-
-      const reducedDelta = await minTimeToAfterTabChanged(
-        page,
-        'left-aligned-tabs'
-      );
-      expect(reducedDelta).toBeLessThan(normalDelta / 2);
+      await group(page, 'left-aligned-tabs').getByRole('tab').first().waitFor();
+      await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+      await page.evaluate(() => {
+        const w = window as Window & { __tabChangedCount: number };
+        w.__tabChangedCount = 0;
+        const original = console.log.bind(console);
+        console.log = (...args: unknown[]) => {
+          if (typeof args[0] === 'string' && args[0].includes('Tab changed to'))
+            w.__tabChangedCount++;
+          original(...args);
+        };
+      });
+      const tabs = group(page, 'left-aligned-tabs').getByRole('tab');
+      await tabs.nth(1).evaluate((tab: HTMLElement) => tab.click());
+      await page.clock.runFor(99);
+      expect(
+        await page.evaluate(
+          () =>
+            (window as Window & { __tabChangedCount: number }).__tabChangedCount
+        )
+      ).toBe(0);
+      await page.clock.runFor(1);
+      expect(
+        await page.evaluate(
+          () =>
+            (window as Window & { __tabChangedCount: number }).__tabChangedCount
+        )
+      ).toBe(1);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await tabs.nth(0).evaluate((tab: HTMLElement) => tab.click());
+      await page.clock.runFor(1);
+      expect(
+        await page.evaluate(
+          () =>
+            (window as Window & { __tabChangedCount: number }).__tabChangedCount
+        )
+      ).toBe(2);
     });
   });
 
