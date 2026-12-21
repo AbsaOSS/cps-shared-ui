@@ -27,7 +27,7 @@
                         "readonly": false,
                         "type": "string",
                         "default": "",
-                        "description": "Aria label for the component, used for accessibility."
+                        "description": "Additional accessible label, announced after the visible upload instructions."
                     },
                     {
                         "name": "fileInfo",

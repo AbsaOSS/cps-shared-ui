@@ -17,7 +17,10 @@ import {
 } from '@angular/core';
 import { catchError, Observable, of, Subject, take, takeUntil } from 'rxjs';
 import { convertSize } from '../../utils/internal/size-utils/size-utils';
-import { focusElement } from '../../utils/internal/accessibility-utils/accessibility-utils';
+import {
+  focusElement,
+  generateUniqueId
+} from '../../utils/internal/accessibility-utils/accessibility-utils';
 import { CpsIconComponent } from '../cps-icon/cps-icon.component';
 import {
   CpsTooltipDirective,
@@ -55,10 +58,12 @@ export class CpsFileUploadComponent implements OnInit, OnChanges, OnDestroy {
   @Input() fileDesc = 'Any file';
 
   /**
-   * Aria label for the component, used for accessibility.
+   * Additional accessible label, announced after the visible upload instructions.
    * @group Props
    */
   @Input() ariaLabel = '';
+
+  readonly labelId = generateUniqueId('cps-file-upload-label');
 
   /**
    * Expected file info block, explaining some extra stuff about file.

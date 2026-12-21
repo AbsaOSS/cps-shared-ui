@@ -308,15 +308,16 @@ export class CpsTabGroupComponent
   }
 
   getTabAriaLabel(tab: CpsTabComponent): string | null {
-    const label = tab.ariaLabel || tab.label;
-    const badgeValue = tab.badgeValue.trim();
+    const customLabel = tab.ariaLabel.trim();
+    if (!customLabel) return null;
 
-    if (!badgeValue) {
-      return label || null;
-    }
-
-    const badgeTooltip = tab.badgeTooltip.trim();
-    return `${label} ${badgeValue}${badgeTooltip ? `, ${badgeTooltip}` : ''}`;
+    const visibleLabel = [tab.label.trim(), tab.badgeValue.trim()]
+      .filter(Boolean)
+      .join(' ');
+    return visibleLabel &&
+      !customLabel.toLowerCase().includes(visibleLabel.toLowerCase())
+      ? `${visibleLabel} ${customLabel}`
+      : customLabel;
   }
 
   onTabClick(index: number) {

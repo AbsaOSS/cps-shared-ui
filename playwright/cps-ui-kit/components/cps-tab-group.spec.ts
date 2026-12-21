@@ -223,6 +223,16 @@ test.describe('cps-tab-group', () => {
   });
 
   test.describe('Real accessible-name computation', () => {
+    test('badge text is included in the name and its tooltip is a description', async ({
+      page
+    }) => {
+      const wrapper = group(page, 'center-aligned-tabs');
+      const tab = wrapper.getByRole('tab').first();
+
+      await expect(tab).toHaveAccessibleName('Tab 1 7');
+      await expect(tab).toHaveAccessibleDescription('First tab badge');
+    });
+
     test('an icon-only tab exposes its ariaLabel as the real accessible name', async ({
       page
     }) => {

@@ -409,20 +409,47 @@ describe('CpsTabGroupComponent', () => {
     expect(component.tabs.toArray()[2].active).toBe(false);
   });
 
-  it('should return label when no badge', () => {
+  it('should use visible content as the default accessible name', () => {
     const tab = component.tabs.toArray()[1];
-    expect(component.getTabAriaLabel(tab)).toBe('Tab 2');
+    expect(component.getTabAriaLabel(tab)).toBeNull();
   });
 
-  it('should include badge value and tooltip in aria-label', () => {
+  it('should expose the badge tooltip as a description', () => {
+    const tabEl = getTabEls(hostFixture)[0];
+    const descriptionId = tabEl.getAttribute('aria-describedby');
+    const description = hostFixture.nativeElement.querySelector(
+      `#${descriptionId}`
+    );
+    expect(description?.textContent.trim()).toBe('Three items');
+    expect(tabEl.getAttribute('aria-label')).toBeNull();
+  });
+
+  it('should describe both the tab and badge tooltips', () => {
     const tab = component.tabs.toArray()[0];
-    expect(component.getTabAriaLabel(tab)).toBe('Tab 1 3, Three items');
+    tab.tooltipText = 'Tab <b>details</b>';
+    tab.badgeTooltip = 'Three <b>items</b>';
+    hostFixture.detectChanges();
+
+    const descriptionId =
+      getTabEls(hostFixture)[0].getAttribute('aria-describedby');
+    const description = hostFixture.nativeElement.querySelector(
+      `#${descriptionId}`
+    );
+    expect(description?.textContent.trim().replace(/\s+/g, ' ')).toBe(
+      'Tab details Three items'
+    );
   });
 
-  it('should use ariaLabel over label when set', () => {
+  it('should retain the visible label when ariaLabel is set', () => {
     const tab = component.tabs.toArray()[1];
     tab.ariaLabel = 'Custom aria';
-    expect(component.getTabAriaLabel(tab)).toBe('Custom aria');
+    expect(component.getTabAriaLabel(tab)).toBe('Tab 2 Custom aria');
+  });
+
+  it('should avoid repeating the visible label in a custom ariaLabel', () => {
+    const tab = component.tabs.toArray()[1];
+    tab.ariaLabel = 'Tab 2 details';
+    expect(component.getTabAriaLabel(tab)).toBe('Tab 2 details');
   });
 
   it('should return null when label and ariaLabel are empty', () => {
@@ -483,10 +510,13 @@ describe('CpsTabGroupComponent', () => {
     expect(suppressSpy).toHaveBeenCalledWith(tabEl);
   });
 
-  it('should not append badge tooltip suffix when badgeTooltip is empty', () => {
+  it('should not describe a badge without a tooltip', () => {
     const tab = component.tabs.toArray()[0];
     tab.badgeTooltip = '';
-    expect(component.getTabAriaLabel(tab)).toBe('Tab 1 3');
+    hostFixture.detectChanges();
+    expect(
+      getTabEls(hostFixture)[0].getAttribute('aria-describedby')
+    ).toBeNull();
   });
 
   it('should return null targetIndex when no other tab is enabled', () => {

@@ -910,9 +910,10 @@ export class CpsBaseTreeDropdownComponent
       const inner = {
         inner: true,
         label: o[optionLabel],
-        ariaLabel: o[optionInfo]
-          ? `${o[optionLabel]} ${o[optionInfo]}`
-          : o[optionLabel],
+        ariaLabel:
+          !o.isDirectory && o[optionInfo] != null
+            ? `${o[optionLabel]} ${o[optionInfo]}`
+            : o[optionLabel],
         info: o[optionInfo],
         key,
         styleClass: 'key-' + key

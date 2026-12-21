@@ -28,7 +28,7 @@ export class CpsTabComponent implements OnInit, OnChanges {
   @Input() label = '';
 
   /**
-   * Aria label for the tab component, used for accessibility, it takes precedence over label.
+   * Accessible label for the tab. The visible label and badge are included when not already present.
    * @group Props
    */
   @Input() ariaLabel = '';

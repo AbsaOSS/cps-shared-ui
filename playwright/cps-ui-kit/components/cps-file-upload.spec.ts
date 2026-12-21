@@ -199,14 +199,14 @@ test.describe('cps-file-upload', () => {
   });
 
   test.describe('Real accessible-name computation', () => {
-    test('a custom ariaLabel exposes the real accessible name on the dropzone', async ({
+    test('a custom ariaLabel preserves the visible upload instructions', async ({
       page
     }) => {
       const panel = example(page, 'extra-info-file-upload');
-
-      await expect(
-        panel.getByRole('button', { name: 'Upload pictures or PDFs' })
-      ).toBeVisible();
+      const dropzone = panel.getByTestId('cps-file-upload-dropzone');
+      await expect(dropzone).toHaveAccessibleName(
+        'Drag&Drop or choose a file to upload Pictures or PDFs (*.jpg, *.png, *.pdf) The file should be a small sample file to infer the schema, which will be shown in the next step Upload pictures or PDFs'
+      );
     });
   });
 

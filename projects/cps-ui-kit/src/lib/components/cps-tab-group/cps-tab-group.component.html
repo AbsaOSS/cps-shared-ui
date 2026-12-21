@@ -34,6 +34,11 @@
           role="tab"
           [id]="getTabId(tabIndex)"
           [attr.aria-label]="getTabAriaLabel(tab)"
+          [attr.aria-describedby]="
+            tab.tooltipText || (tab.badgeValue && tab.badgeTooltip)
+              ? getTabId(tabIndex) + '-badge-description'
+              : null
+          "
           [attr.aria-selected]="tab.active"
           [attr.aria-disabled]="tab.disabled ? true : null"
           [attr.tabindex]="getTabFocusOrderTabIndex(tabIndex)"
@@ -66,6 +71,11 @@
           role="tab"
           [id]="getTabId(tabIndex)"
           [attr.aria-label]="getTabAriaLabel(tab)"
+          [attr.aria-describedby]="
+            tab.tooltipText || (tab.badgeValue && tab.badgeTooltip)
+              ? getTabId(tabIndex) + '-badge-description'
+              : null
+          "
           [attr.aria-selected]="tab.active"
           [attr.aria-disabled]="tab.disabled ? true : null"
           [attr.tabindex]="getTabFocusOrderTabIndex(tabIndex)"
@@ -163,12 +173,12 @@
     tab.label
   }}</span>
   @if (tab.badgeValue) {
+    {{ ' ' }}
     @if (tab.badgeTooltip) {
       <div
         class="cps-tab-badge"
         [attr.data-testid]="'cps-tab-badge-' + tabIndex"
-        [cpsTooltip]="tab.badgeTooltip"
-        aria-hidden="true">
+        [cpsTooltip]="tab.badgeTooltip">
         <span [attr.data-testid]="'cps-tab-badge-value-' + tabIndex">{{
           tab.badgeValue
         }}</span>
@@ -176,12 +186,18 @@
     } @else {
       <div
         class="cps-tab-badge"
-        [attr.data-testid]="'cps-tab-badge-' + tabIndex"
-        aria-hidden="true">
+        [attr.data-testid]="'cps-tab-badge-' + tabIndex">
         <span [attr.data-testid]="'cps-tab-badge-value-' + tabIndex">{{
           tab.badgeValue
         }}</span>
       </div>
     }
+  }
+  @if (tab.tooltipText || (tab.badgeValue && tab.badgeTooltip)) {
+    <span [id]="getTabId(tabIndex) + '-badge-description'" hidden>
+      <span [innerHTML]="tab.tooltipText"></span>
+      {{ ' ' }}
+      <span [innerHTML]="tab.badgeValue ? tab.badgeTooltip : ''"></span>
+    </span>
   }
 </ng-template>
