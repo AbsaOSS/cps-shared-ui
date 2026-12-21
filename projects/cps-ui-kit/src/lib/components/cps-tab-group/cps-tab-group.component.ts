@@ -316,7 +316,7 @@ export class CpsTabGroupComponent
     }
 
     const badgeTooltip = tab.badgeTooltip.trim();
-    return `${label}, Badge: ${badgeValue}${badgeTooltip ? `, ${badgeTooltip}` : ''}`;
+    return `${label} ${badgeValue}${badgeTooltip ? `, ${badgeTooltip}` : ''}`;
   }
 
   onTabClick(index: number) {

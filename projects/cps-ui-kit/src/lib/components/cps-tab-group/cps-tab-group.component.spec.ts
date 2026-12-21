@@ -416,7 +416,7 @@ describe('CpsTabGroupComponent', () => {
 
   it('should include badge value and tooltip in aria-label', () => {
     const tab = component.tabs.toArray()[0];
-    expect(component.getTabAriaLabel(tab)).toBe('Tab 1, Badge: 3, Three items');
+    expect(component.getTabAriaLabel(tab)).toBe('Tab 1 3, Three items');
   });
 
   it('should use ariaLabel over label when set', () => {
@@ -486,7 +486,7 @@ describe('CpsTabGroupComponent', () => {
   it('should not append badge tooltip suffix when badgeTooltip is empty', () => {
     const tab = component.tabs.toArray()[0];
     tab.badgeTooltip = '';
-    expect(component.getTabAriaLabel(tab)).toBe('Tab 1, Badge: 3');
+    expect(component.getTabAriaLabel(tab)).toBe('Tab 1 3');
   });
 
   it('should return null targetIndex when no other tab is enabled', () => {

@@ -25,9 +25,7 @@ export const test = base.extend<AxeFixture>({
           'wcag22a',
           'wcag22aa',
           'best-practice'
-        ])
-        // Temporarily disabled pending label-in-name fixes; see playwright/README.md.
-        .disableRules(['label-content-name-mismatch']);
+        ]);
     await use(makeAxeBuilder);
   }
 });

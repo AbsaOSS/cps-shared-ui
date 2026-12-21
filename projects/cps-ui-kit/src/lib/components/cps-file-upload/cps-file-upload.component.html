@@ -31,7 +31,7 @@
     (dragleave)="onDragLeave()"
     (dragover)="onDragOver($event)"
     (drop)="onDrop($event)"
-    [attr.aria-label]="ariaLabel">
+    [attr.aria-label]="ariaLabel || null">
     <input
       #fileInput
       data-testid="cps-file-upload-input"

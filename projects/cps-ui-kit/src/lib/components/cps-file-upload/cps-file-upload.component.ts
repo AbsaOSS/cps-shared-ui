@@ -58,7 +58,7 @@ export class CpsFileUploadComponent implements OnInit, OnChanges, OnDestroy {
    * Aria label for the component, used for accessibility.
    * @group Props
    */
-  @Input() ariaLabel = 'Upload file';
+  @Input() ariaLabel = '';
 
   /**
    * Expected file info block, explaining some extra stuff about file.

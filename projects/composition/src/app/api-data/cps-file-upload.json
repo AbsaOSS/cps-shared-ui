@@ -26,7 +26,7 @@
                         "optional": false,
                         "readonly": false,
                         "type": "string",
-                        "default": "Upload file",
+                        "default": "",
                         "description": "Aria label for the component, used for accessibility."
                     },
                     {
