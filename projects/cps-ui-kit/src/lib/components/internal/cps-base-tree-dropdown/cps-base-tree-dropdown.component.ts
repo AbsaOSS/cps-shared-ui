@@ -683,8 +683,9 @@ export class CpsBaseTreeDropdownComponent
       case 'Enter':
       case 'Space':
       case 'NumpadEnter': {
-        event.preventDefault();
         const target = event.target as HTMLElement;
+        if (target.closest('.p-tree-node-toggle-button')) break;
+        event.preventDefault();
         const ariaExpanded = target.getAttribute('aria-expanded');
         if (ariaExpanded === null) break;
 
@@ -702,7 +703,9 @@ export class CpsBaseTreeDropdownComponent
             if (isCollapsed) {
               setTimeout(() => {
                 const firstChild =
-                  target.querySelector<HTMLElement>('[role="treeitem"]');
+                  target.nextElementSibling?.querySelector<HTMLElement>(
+                    '[role="treeitem"]'
+                  );
                 if (firstChild) this._focusTreeNode(firstChild);
               });
             }
@@ -717,7 +720,9 @@ export class CpsBaseTreeDropdownComponent
     const li = Array.from(pTreeNode.children).find(
       (el) => el.getAttribute('data-pc-section') === 'node'
     ) as HTMLElement | undefined;
-    const childrenUl = li?.children[1];
+    const childrenUl = Array.from(pTreeNode.children).find(
+      (el) => el.getAttribute('role') === 'group'
+    );
     if (childrenUl && childrenUl.children.length > 0) {
       return this._findLastVisibleDescendantLi(
         childrenUl.children[childrenUl.children.length - 1]

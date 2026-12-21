@@ -194,10 +194,8 @@
     }
   }
   @if (tab.tooltipText || (tab.badgeValue && tab.badgeTooltip)) {
-    <span [id]="getTabId(tabIndex) + '-badge-description'" hidden>
-      <span [innerHTML]="tab.tooltipText"></span>
-      {{ ' ' }}
-      <span [innerHTML]="tab.badgeValue ? tab.badgeTooltip : ''"></span>
-    </span>
+    <span [id]="getTabId(tabIndex) + '-badge-description'" hidden>{{
+      getTabDescription(tab)
+    }}</span>
   }
 </ng-template>

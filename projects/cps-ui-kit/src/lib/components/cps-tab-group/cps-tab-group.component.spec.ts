@@ -427,7 +427,7 @@ describe('CpsTabGroupComponent', () => {
   it('should describe both the tab and badge tooltips', () => {
     const tab = component.tabs.toArray()[0];
     tab.tooltipText = 'Tab <b>details</b>';
-    tab.badgeTooltip = 'Three <b>items</b>';
+    tab.badgeTooltip = 'Three <b>items</b><img src="/badge.png">';
     hostFixture.detectChanges();
 
     const descriptionId =
@@ -438,6 +438,7 @@ describe('CpsTabGroupComponent', () => {
     expect(description?.textContent.trim().replace(/\s+/g, ' ')).toBe(
       'Tab details Three items'
     );
+    expect(description?.querySelector('img')).toBeNull();
   });
 
   it('should retain the visible label when ariaLabel is set', () => {

@@ -195,11 +195,44 @@ test.describe('cps-tree-select', () => {
     test('tree item names include visible option info', async ({ page }) => {
       const wrapper = example(page, 'required-tree-select');
       await open(wrapper);
-      await page.getByRole('treeitem', { name: 'Dataset 1' }).click();
+      const directory = page.getByRole('treeitem', {
+        name: 'Dataset 1',
+        exact: true
+      });
+      await directory.click();
 
+      await expect(directory).toHaveAccessibleName('Dataset 1');
       await expect(
         page.getByRole('treeitem', { name: 'Attr1_1 struct', exact: true })
       ).toBeVisible();
+    });
+
+    test('a selectable parent has separate expand and select actions', async ({
+      page
+    }) => {
+      const wrapper = example(page, 'required-tree-select');
+      await open(wrapper);
+      await page.getByRole('treeitem', { name: 'Dataset 1' }).click();
+      const parent = page.getByRole('treeitem', {
+        name: 'Attr1_1 struct',
+        exact: true
+      });
+      const toggle = parent.getByRole('button', { name: 'Toggle node' });
+      await expect(toggle).toHaveAccessibleDescription('Attr1_1 struct');
+      await toggle.focus();
+      await page.keyboard.press('Enter');
+      await expect(parent).toHaveAttribute('aria-expanded', 'true');
+      const child = page.getByRole('treeitem', { name: 'AttrA', exact: true });
+      await expect(child).toBeVisible();
+      await parent.focus();
+      await page.keyboard.press('ArrowDown');
+      await expect(child).toBeFocused();
+      await page.keyboard.press('ArrowUp');
+      await expect(parent).toBeFocused();
+      await parent.locator('.p-tree-node-label').click();
+      await expect(
+        wrapper.getByTestId('cps-treeselect-selected-value')
+      ).toHaveText('Attr1_1');
     });
   });
 
