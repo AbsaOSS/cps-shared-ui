@@ -191,6 +191,16 @@ test.describe('cps-tree-select', () => {
         page.getByRole('combobox', { name: 'Select an item', exact: true })
       ).toBeVisible();
     });
+
+    test('tree item names include visible option info', async ({ page }) => {
+      const wrapper = example(page, 'required-tree-select');
+      await open(wrapper);
+      await page.getByRole('treeitem', { name: 'Dataset 1' }).click();
+
+      await expect(
+        page.getByRole('treeitem', { name: 'Attr1_1 struct', exact: true })
+      ).toBeVisible();
+    });
   });
 
   test.describe('hideDetails suppresses the hint/error row entirely', () => {

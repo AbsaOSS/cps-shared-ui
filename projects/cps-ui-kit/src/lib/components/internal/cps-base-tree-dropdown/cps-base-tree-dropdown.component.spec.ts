@@ -195,6 +195,16 @@ describe('CpsBaseTreeDropdownComponent', () => {
       expect(component.innerOptions[2].label).toBe('Parent');
     });
 
+    it('should include visible option info in accessible labels', () => {
+      fixture.componentRef.setInput('options', [
+        { label: 'Option', info: 'Details' }
+      ]);
+      fixture.detectChanges();
+
+      expect(component.innerOptions[0].label).toBe('Option');
+      expect(component.innerOptions[0].ariaLabel).toBe('Option Details');
+    });
+
     it('should nest children inside parent innerOptions', () => {
       const parent = component.innerOptions[2];
       expect(parent.children).toHaveLength(2);
