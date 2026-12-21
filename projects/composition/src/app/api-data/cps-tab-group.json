@@ -132,7 +132,7 @@
                         "readonly": false,
                         "type": "string",
                         "default": "",
-                        "description": "Aria label for the tab component, used for accessibility, it takes precedence over label."
+                        "description": "Accessible label for the tab. The visible label and badge are included when not already present."
                     },
                     {
                         "name": "icon",

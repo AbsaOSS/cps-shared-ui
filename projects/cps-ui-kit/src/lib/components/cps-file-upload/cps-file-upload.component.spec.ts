@@ -51,6 +51,26 @@ describe('CpsFileUploadComponent', () => {
     expect(component).toBeDefined();
   });
 
+  it('should reference the visible instructions and any custom label', () => {
+    fixture.componentRef.setInput('ariaLabel', 'Upload pictures');
+    fixture.componentRef.setInput('fileInfo', 'Maximum 5 MB');
+    fixture.detectChanges();
+
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '[data-testid="cps-file-upload-dropzone"]'
+    );
+    const ids = button.getAttribute('aria-labelledby')!.split(' ');
+    const labels = ids.map((id) =>
+      fixture.nativeElement.querySelector(`#${id}`)?.textContent.trim()
+    );
+    expect(labels).toEqual([
+      'Drag&Drop or choose a file to upload',
+      'Any file',
+      'Maximum 5 MB',
+      'Upload pictures'
+    ]);
+  });
+
   it('should upload a file', async () => {
     fixture.autoDetectChanges();
     const file = new File([''], 'testFile.JPG', { type: 'image/jpeg' });

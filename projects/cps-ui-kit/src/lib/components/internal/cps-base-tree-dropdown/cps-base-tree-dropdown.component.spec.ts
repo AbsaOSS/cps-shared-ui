@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   NO_ERRORS_SCHEMA,
   signal
@@ -88,14 +89,6 @@ describe('CpsBaseTreeDropdownComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
-  });
-
-  describe('treeNodeToggleButtonPt', () => {
-    it('should expose the aria-label PT structure for toggle buttons', () => {
-      expect(component.treeNodeToggleButtonPt).toEqual({
-        nodeToggleButton: { 'aria-label': 'Toggle node' }
-      });
-    });
   });
 
   describe('Display', () => {
@@ -193,6 +186,33 @@ describe('CpsBaseTreeDropdownComponent', () => {
       expect(component.innerOptions[0].label).toBe('Option 1');
       expect(component.innerOptions[1].label).toBe('Option 2');
       expect(component.innerOptions[2].label).toBe('Parent');
+    });
+
+    it('should render falsy option info in tree item labels', () => {
+      fixture.componentRef.setInput('options', [
+        { label: 'Zero', info: 0 },
+        { label: 'False', info: false }
+      ]);
+      component.optionsMenu.render = true;
+      fixture.detectChanges();
+      fixture.debugElement
+        .query(By.css('cps-menu'))
+        .injector.get(ChangeDetectorRef)
+        .detectChanges();
+
+      const options = fixture.nativeElement.querySelectorAll(
+        '.cps-treeselect-option'
+      );
+      expect(options[0].textContent.trim().replace(/\s+/g, ' ')).toBe('Zero 0');
+      expect(options[1].textContent.trim().replace(/\s+/g, ' ')).toBe(
+        'False false'
+      );
+      expect(
+        options[0].closest('[role="treeitem"]').getAttribute('aria-label')
+      ).toBe('Zero 0');
+      expect(
+        options[1].closest('[role="treeitem"]').getAttribute('aria-label')
+      ).toBe('False false');
     });
 
     it('should nest children inside parent innerOptions', () => {
@@ -972,7 +992,10 @@ describe('CpsBaseTreeDropdownComponent', () => {
       target.appendChild(toggleBtn);
       const firstChild = document.createElement('div');
       firstChild.setAttribute('role', 'treeitem');
-      target.appendChild(firstChild);
+      const wrapper = document.createElement('div');
+      const group = document.createElement('ul');
+      group.appendChild(firstChild);
+      wrapper.append(target, group);
 
       const focusSpy = jest.spyOn(component as any, '_focusTreeNode');
       const event = {
@@ -986,6 +1009,17 @@ describe('CpsBaseTreeDropdownComponent', () => {
       expect(toggleClickSpy).toHaveBeenCalled();
       expect(focusSpy).toHaveBeenCalledWith(firstChild);
     }));
+
+    it('should allow the toggle button to handle Enter and Space', () => {
+      const button = document.createElement('button');
+      button.className = 'p-tree-node-toggle-button';
+      for (const code of ['Enter', 'Space']) {
+        const event = new KeyboardEvent('keydown', { code, cancelable: true });
+        Object.defineProperty(event, 'target', { value: button });
+        component.onOptionsKeyDown(event);
+        expect(event.defaultPrevented).toBe(false);
+      }
+    });
 
     it('should click the toggle button without scheduling a focus update when fully expandable and already expanded', () => {
       const target = document.createElement('div');
@@ -1376,9 +1410,10 @@ describe('CpsBaseTreeDropdownComponent', () => {
       li.setAttribute('data-pc-section', 'node');
       const placeholder = document.createElement('div');
       const childrenUl = document.createElement('ul');
+      childrenUl.setAttribute('role', 'group');
       li.appendChild(placeholder);
-      li.appendChild(childrenUl);
       pTreeNode.appendChild(li);
+      pTreeNode.appendChild(childrenUl);
 
       const result = (component as any)._findLastVisibleDescendantLi(pTreeNode);
       expect(result).toBe(li);
@@ -1390,18 +1425,20 @@ describe('CpsBaseTreeDropdownComponent', () => {
       outerLi.setAttribute('data-pc-section', 'node');
       const outerPlaceholder = document.createElement('div');
       const outerChildrenUl = document.createElement('ul');
+      outerChildrenUl.setAttribute('role', 'group');
       outerLi.appendChild(outerPlaceholder);
-      outerLi.appendChild(outerChildrenUl);
       outerNode.appendChild(outerLi);
+      outerNode.appendChild(outerChildrenUl);
 
       const innerNode = document.createElement('div');
       const innerLi = document.createElement('li');
       innerLi.setAttribute('data-pc-section', 'node');
       const innerPlaceholder = document.createElement('div');
       const innerChildrenUl = document.createElement('ul');
+      innerChildrenUl.setAttribute('role', 'group');
       innerLi.appendChild(innerPlaceholder);
-      innerLi.appendChild(innerChildrenUl);
       innerNode.appendChild(innerLi);
+      innerNode.appendChild(innerChildrenUl);
       outerChildrenUl.appendChild(innerNode);
 
       const result = (component as any)._findLastVisibleDescendantLi(outerNode);

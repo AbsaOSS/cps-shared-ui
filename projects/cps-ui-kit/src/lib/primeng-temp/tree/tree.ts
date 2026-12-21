@@ -68,6 +68,7 @@ import {
 } from '../types/tree/public_api';
 import { Subscription } from 'rxjs';
 import { TreeStyle } from './style/treestyle';
+import { UniqueComponentId } from '../utils/public_api';
 
 const TREE_INSTANCE = new InjectionToken<Tree>('TREE_INSTANCE');
 const TREENODE_INSTANCE = new InjectionToken<UITreeNode>('TREENODE_INSTANCE');
@@ -83,16 +84,18 @@ const TREENODE_INSTANCE = new InjectionToken<UITreeNode>('TREENODE_INSTANCE');
                 [class]="cn(cx('node'), node.styleClass)"
                 [ngStyle]="{ height: itemSize + 'px' }"
                 [style]="node.style"
-                [attr.aria-label]="node.label"
+                [attr.aria-label]="node.ariaLabel ?? node.label"
                 [attr.aria-checked]="checked"
                 [attr.aria-setsize]="node.children ? node.children.length : 0"
                 [attr.aria-selected]="selected"
                 [attr.aria-expanded]="node.expanded"
+                [attr.aria-owns]="!tree.virtualScroll && node.children && node.expanded ? childrenId : null"
                 [attr.aria-posinset]="$any(index) + 1"
                 [attr.aria-level]="$any(level) + 1"
                 [attr.tabindex]="index === 0 ? 0 : -1"
                 [attr.data-id]="node.key"
                 role="treeitem"
+                (click)="onTreeItemClick($event)"
                 (keydown)="onKeyDown($event)"
                 [pBind]="getPTOptions('node')"
             >
@@ -114,7 +117,7 @@ const TREENODE_INSTANCE = new InjectionToken<UITreeNode>('TREENODE_INSTANCE');
                     [draggable]="tree.draggableNodes"
                     [pBind]="getPTOptions('nodeContent')"
                 >
-                    <button type="button" [class]="cx('nodeToggleButton')" (click)="toggle($event)" pRipple tabindex="-1" [pBind]="getPTOptions('nodeToggleButton')">
+                    <button type="button" [class]="cx('nodeToggleButton')" (click)="toggle($event)" pRipple tabindex="-1" [attr.aria-describedby]="childrenId + '_label'" [pBind]="getPTOptions('nodeToggleButton')">
                         <ng-container *ngIf="!tree.togglerIconTemplate && !tree._togglerIconTemplate">
                             <ng-container *ngIf="!node.loading">
                                 <svg data-p-icon="chevron-right" *ngIf="!node.expanded" [class]="cx('nodeToggleIcon')" [pBind]="getPTOptions('nodeToggleIcon')" />
@@ -160,7 +163,7 @@ const TREENODE_INSTANCE = new InjectionToken<UITreeNode>('TREENODE_INSTANCE');
                     </p-checkbox>
 
                     <span [class]="getIcon()" *ngIf="node.icon || node.expandedIcon || node.collapsedIcon" [pBind]="getPTOptions('nodeIcon')"></span>
-                    <span [class]="cx('nodeLabel')" [pBind]="getPTOptions('nodeLabel')">
+                    <span [id]="childrenId + '_label'" [class]="cx('nodeLabel')" [pBind]="getPTOptions('nodeLabel')">
                         <span *ngIf="!tree.getTemplateForNode(node)">{{ node.label }}</span>
                         <span *ngIf="tree.getTemplateForNode(node)">
                             <ng-container *ngTemplateOutlet="tree.getTemplateForNode(node); context: { $implicit: node }"></ng-container>
@@ -170,7 +173,8 @@ const TREENODE_INSTANCE = new InjectionToken<UITreeNode>('TREENODE_INSTANCE');
                 @if (isNextDropPointActive()) {
                     <div [class]="cx('dropPoint', { next: true })" [attr.aria-hidden]="true" [pBind]="getPTOptions('dropPoint')"></div>
                 }
-                <ul [class]="cx('nodeChildren')" *ngIf="!tree.virtualScroll && node.children && node.expanded" role="group" [pBind]="ptm('nodeChildren')">
+            </li>
+            <ul [id]="childrenId" [class]="cx('nodeChildren')" *ngIf="!tree.virtualScroll && node.children && node.expanded" role="group" [pBind]="ptm('nodeChildren')">
                     <p-treeNode
                         *ngFor="let childNode of node.children; let firstChild = first; let lastChild = last; let index = index; trackBy: tree.trackBy.bind(this)"
                         [node]="childNode"
@@ -181,11 +185,10 @@ const TREENODE_INSTANCE = new InjectionToken<UITreeNode>('TREENODE_INSTANCE');
                         [itemSize]="itemSize"
                         [level]="$any(level) + 1"
                         [loadingMode]="loadingMode"
-                        [pt]="$any(pt)"
+                        [pt]="pt()"
                         [unstyled]="unstyled()"
                     ></p-treeNode>
-                </ul>
-            </li>
+            </ul>
         }
     `,
     encapsulation: ViewEncapsulation.None,
@@ -193,6 +196,8 @@ const TREENODE_INSTANCE = new InjectionToken<UITreeNode>('TREENODE_INSTANCE');
 })
 export class UITreeNode extends BaseComponent<TreePassThrough> {
     $pcTreeNode: UITreeNode | undefined = inject(TREENODE_INSTANCE, { optional: true, skipSelf: true }) ?? undefined;
+
+    readonly childrenId = UniqueComponentId('p_tree_group_');
 
     static ICON_CLASS: string = 'p-tree-node-icon ';
 
@@ -372,6 +377,12 @@ export class UITreeNode extends BaseComponent<TreePassThrough> {
         this.tree.onNodeClick(event, <TreeNode>this.node);
     }
 
+    onTreeItemClick(event: MouseEvent) {
+        if (event.target !== event.currentTarget) return;
+        if (this.node?.selectable === false && !this.isLeaf()) (<HTMLElement>event.currentTarget).querySelector<HTMLElement>('.p-tree-node-toggle-button')?.click();
+        else this.onNodeClick(event);
+    }
+
     onNodeKeydown(event: KeyboardEvent) {
         if (event.key === 'Enter') {
             this.tree.onNodeClick(event, <TreeNode>this.node);
@@ -544,6 +555,8 @@ export class UITreeNode extends BaseComponent<TreePassThrough> {
             return;
         }
 
+        if ((<Element>event.target).closest('[data-pc-section="nodetogglebutton"]') && ['Enter', 'Space', 'NumpadEnter'].includes(event.code)) return;
+
         switch (event.code) {
             //down arrow
             case 'ArrowDown':
@@ -600,7 +613,7 @@ export class UITreeNode extends BaseComponent<TreePassThrough> {
 
     onArrowDown(event: KeyboardEvent) {
         const nodeElement = (<HTMLDivElement>event.target).getAttribute('data-pc-section') === 'nodetogglebutton' ? (<HTMLDivElement>event.target).closest('[role="treeitem"]') : <HTMLDivElement>event.target;
-        const listElement = nodeElement?.children[1];
+        const listElement = nodeElement?.nextElementSibling;
 
         if (listElement && listElement.children.length > 0) {
             this.focusRowChange(nodeElement, listElement.children[0]);
@@ -703,8 +716,7 @@ export class UITreeNode extends BaseComponent<TreePassThrough> {
     }
 
     findLastVisibleDescendant(nodeElement: any): any {
-        const listElement = <HTMLElement>Array.from(nodeElement.children).find((el: any) => el.getAttribute('data-pc-section') === 'node');
-        const childrenListElement = listElement?.children[1];
+        const childrenListElement = <HTMLElement>Array.from(nodeElement.children).find((el: any) => el.getAttribute('role') === 'group');
         if (childrenListElement && childrenListElement.children.length > 0) {
             const lastChildElement = childrenListElement.children[childrenListElement.children.length - 1];
 
@@ -715,9 +727,7 @@ export class UITreeNode extends BaseComponent<TreePassThrough> {
     }
 
     getParentNodeElement(nodeElement: HTMLElement | Element) {
-        const parentNodeElement = nodeElement.parentElement?.parentElement?.parentElement;
-
-        return parentNodeElement?.tagName === 'P-TREENODE' ? parentNodeElement : null;
+        return nodeElement.closest('p-treeNode')?.parentElement?.closest('p-treeNode') ?? null;
     }
 
     focusNode(element: any) {
@@ -827,7 +837,7 @@ export class UITreeNode extends BaseComponent<TreePassThrough> {
                             [itemSize]="scrollerOptions.itemSize"
                             [indentation]="indentation"
                             [loadingMode]="loadingMode"
-                            [pt]="$any(pt)"
+                            [pt]="pt()"
                             [unstyled]="unstyled()"
                         ></p-treeNode>
                     </ul>
@@ -849,7 +859,7 @@ export class UITreeNode extends BaseComponent<TreePassThrough> {
                             [index]="index"
                             [level]="0"
                             [loadingMode]="loadingMode"
-                            [pt]="$any(pt)"
+                            [pt]="pt()"
                             [unstyled]="unstyled()"
                         ></p-treeNode>
                     </ul>

@@ -18,6 +18,10 @@ export interface TreeNode<T = any> {
      */
     label?: string;
     /**
+     * Accessible label of the node.
+     */
+    ariaLabel?: string;
+    /**
      * Data represented by the node.
      */
     data?: T;

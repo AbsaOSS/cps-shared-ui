@@ -21,6 +21,7 @@ import {
   OnInit,
   Output,
   QueryList,
+  SecurityContext,
   type SimpleChanges,
   ViewChild,
   afterRenderEffect,
@@ -29,6 +30,7 @@ import {
   viewChildren,
   ChangeDetectionStrategy
 } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import { CpsIconComponent } from '../cps-icon/cps-icon.component';
 import { CpsTabComponent } from './cps-tab/cps-tab.component';
 import { CpsTooltipDirective } from '../../directives/cps-tooltip/cps-tooltip.directive';
@@ -232,6 +234,7 @@ export class CpsTabGroupComponent
   private _previousTabIndex = 0;
 
   private readonly _focusService = inject(CpsFocusService);
+  private readonly _sanitizer = inject(DomSanitizer);
 
   // eslint-disable-next-line no-useless-constructor
   constructor(
@@ -308,15 +311,28 @@ export class CpsTabGroupComponent
   }
 
   getTabAriaLabel(tab: CpsTabComponent): string | null {
-    const label = tab.ariaLabel || tab.label;
-    const badgeValue = tab.badgeValue.trim();
+    const customLabel = tab.ariaLabel.trim();
+    if (!customLabel) return null;
 
-    if (!badgeValue) {
-      return label || null;
-    }
+    const visibleLabel = [tab.label.trim(), tab.badgeValue.trim()]
+      .filter(Boolean)
+      .join(' ');
+    return visibleLabel &&
+      !customLabel.toLowerCase().includes(visibleLabel.toLowerCase())
+      ? `${visibleLabel} ${customLabel}`
+      : customLabel;
+  }
 
-    const badgeTooltip = tab.badgeTooltip.trim();
-    return `${label}, Badge: ${badgeValue}${badgeTooltip ? `, ${badgeTooltip}` : ''}`;
+  getTabDescription(tab: CpsTabComponent): string {
+    const html = [tab.tooltipText, tab.badgeValue ? tab.badgeTooltip : '']
+      .filter(Boolean)
+      .join(' ');
+    if (!html) return '';
+
+    const template = this.document.createElement('template');
+    template.innerHTML =
+      this._sanitizer.sanitize(SecurityContext.HTML, html) ?? '';
+    return template.content.textContent?.trim() ?? '';
   }
 
   onTabClick(index: number) {
