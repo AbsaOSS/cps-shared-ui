@@ -133,6 +133,22 @@ test.describe('cps-datepicker', () => {
         wrapper.getByRole('combobox', { name: 'Choose a date' })
       ).toBeVisible();
     });
+
+    test('calendar month and year buttons start with their visible labels', async ({
+      page
+    }) => {
+      const wrapper = example(page, 'restricted-datepicker');
+      await wrapper.getByRole('button', { name: 'Open calendar' }).click();
+
+      const dialog = calendar(page);
+      const monthButton = dialog.locator('.p-datepicker-select-month');
+      const month = await monthButton.innerText();
+      await expect(monthButton).toHaveAccessibleName(`${month}, Choose Month`);
+
+      const yearButton = dialog.locator('.p-datepicker-select-year');
+      const year = await yearButton.innerText();
+      await expect(yearButton).toHaveAccessibleName(`${year}, Choose Year`);
+    });
   });
 
   test.describe('Real hideDetails / persistentClear rendering', () => {
