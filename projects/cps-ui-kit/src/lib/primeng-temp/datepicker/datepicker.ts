@@ -203,13 +203,14 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                                         (keydown)="onContainerButtonKeydown($event)"
                                         [class]="cx('selectMonth')"
                                         [attr.disabled]="switchViewButtonDisabled() ? '' : undefined"
-                                        [attr.aria-label]="getMonthName($any(month.month)) + ', ' + getTranslation('chooseMonth')"
+                                        [attr.aria-describedby]="panelId ? panelId + '_chooseMonth_' + i : null"
                                         pRipple
                                         [pBind]="ptm('selectMonth')"
                                         [attr.data-pc-group-section]="'navigator'"
                                     >
                                         {{ getMonthName($any(month.month)) }}
                                     </button>
+                                    <span *ngIf="currentView === 'date'" class="p-hidden-accessible" [attr.id]="panelId ? panelId + '_chooseMonth_' + i : null">{{ getTranslation('chooseMonth') }}</span>
                                     <button
                                         *ngIf="currentView !== 'year'"
                                         type="button"
@@ -217,13 +218,14 @@ const DATEPICKER_INSTANCE = new InjectionToken<DatePicker>('DATEPICKER_INSTANCE'
                                         (keydown)="onContainerButtonKeydown($event)"
                                         [class]="cx('selectYear')"
                                         [attr.disabled]="switchViewButtonDisabled() ? '' : undefined"
-                                        [attr.aria-label]="getYear(month) + ', ' + getTranslation('chooseYear')"
+                                        [attr.aria-describedby]="panelId ? panelId + '_chooseYear_' + i : null"
                                         pRipple
                                         [pBind]="ptm('selectYear')"
                                         [attr.data-pc-group-section]="'navigator'"
                                     >
                                         {{ getYear(month) }}
                                     </button>
+                                    <span *ngIf="currentView !== 'year'" class="p-hidden-accessible" [attr.id]="panelId ? panelId + '_chooseYear_' + i : null">{{ getTranslation('chooseYear') }}</span>
                                     <span [class]="cx('decade')" *ngIf="currentView === 'year'" [pBind]="ptm('decade')">
                                         <ng-container *ngIf="!decadeTemplate && !_decadeTemplate">{{ yearPickerValues()[0] }} - {{ yearPickerValues()[yearPickerValues().length - 1] }}</ng-container>
                                         <ng-container *ngTemplateOutlet="decadeTemplate || _decadeTemplate; context: { $implicit: yearPickerValues }"></ng-container>
